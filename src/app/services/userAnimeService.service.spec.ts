@@ -94,6 +94,12 @@ describe('UserAnimeService', () => {
       url: '/api/user-anime/library',
     },
     {
+      name: 'getGenreStats',
+      call: (s) => s.getGenreStats(),
+      method: 'GET',
+      url: '/api/user-anime/genre-stats',
+    },
+    {
       name: 'getFavorites',
       call: (s) => s.getFavorites(),
       method: 'GET',

@@ -9,7 +9,8 @@ import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { TitleLanguageToggleComponent } from '../../services/shared/title-language-toggle.component';
 import { FriendService, FriendStats } from '../../services/friend.service';
-import { LibraryEntry } from '../../services/userAnimeService.service';
+import { GenreStats, LibraryEntry } from '../../services/userAnimeService.service';
+import { GenreStatsComponent, GenreStatsState } from '../../services/shared/genre-stats.component';
 
 /** Stato salvato nel backend -> etichetta usata dai filtri della pagina */
 const STATE_LABELS: Record<string, string> = {
@@ -24,7 +25,7 @@ const STATE_LABELS: Record<string, string> = {
   selector: 'app-watched-anime',
   templateUrl: './watched-anime.component.html',
   standalone: true,
-  imports: [TitleLanguageToggleComponent, RouterLink, CommonModule],
+  imports: [TitleLanguageToggleComponent, RouterLink, CommonModule, GenreStatsComponent],
   styleUrls: ['./watched-anime.component.css'],
 })
 export class WatchedAnimeComponent implements OnInit {
@@ -40,6 +41,8 @@ export class WatchedAnimeComponent implements OnInit {
   /** Valorizzato sulla rotta /profile/friends/:username: la pagina mostra la lista dell'amico */
   friendUsername: string | null = null;
   friendStats: FriendStats | null = null;
+  friendGenreStats: GenreStats | null = null;
+  friendGenreStatsState: GenreStatsState = 'loading';
   /** L'amico non esiste o non è (più) tra gli amici */
   friendNotFound = false;
 
@@ -111,6 +114,24 @@ export class WatchedAnimeComponent implements OnInit {
         },
         error: () => {
           // Le statistiche sono un di più: senza, la lista resta comunque visibile
+        },
+      });
+    this.friendGenreStats = null;
+    this.friendGenreStatsState = 'loading';
+    this.friendService
+      .getGenreStats(username)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (stats) => {
+          if (!stillCurrent()) return;
+          this.friendGenreStats = stats;
+          this.friendGenreStatsState = 'ready';
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          if (!stillCurrent()) return;
+          this.friendGenreStatsState = 'error';
+          this.cdr.detectChanges();
         },
       });
     this.friendService

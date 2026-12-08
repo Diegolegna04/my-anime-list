@@ -14,13 +14,14 @@ import { FormsModule } from '@angular/forms';
 import { DragDropModule, moveItemInArray, CdkDragDrop } from '@angular/cdk/drag-drop';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { AnimeService } from '../services/anime.service';
-import { UserAnimeService } from '../services/userAnimeService.service';
+import { GenreStats, UserAnimeService } from '../services/userAnimeService.service';
 import { AuthService, DEFAULT_PROFILE_IMAGE } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { Subscription, firstValueFrom } from 'rxjs';
 import { TitleLanguageToggleComponent } from '../services/shared/title-language-toggle.component';
 import { ProfileUpdate } from '../loginrequest';
 import { FriendsPanelComponent } from './friends-panel/friends-panel.component';
+import { GenreStatsComponent, GenreStatsState } from '../services/shared/genre-stats.component';
 
 @Component({
   selector: 'app-user-profile',
@@ -33,6 +34,7 @@ import { FriendsPanelComponent } from './friends-panel/friends-panel.component';
     FormsModule,
     FriendsPanelComponent,
     CdkTrapFocus,
+    GenreStatsComponent,
   ],
   standalone: true,
 })
@@ -46,6 +48,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
   planToWatchCount = 0;
   inEvidenza: any[] = [];
   animePreferiti = 0;
+  genreStats: GenreStats | null = null;
+  genreStatsState: GenreStatsState = 'loading';
   titleLanguage: 'english' | 'original' = 'original';
   showOverlay = false;
   isLoading = true;
@@ -75,6 +79,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   };
 
   private userDataSubscription!: Subscription;
+  private genreStatsSubscription?: Subscription;
 
   constructor(
     private animeService: AnimeService,
@@ -99,6 +104,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
       }
     });
 
+    // A parte e senza attendere: può chiedere dati ad AniList e non deve rallentare il profilo
+    this.loadGenreStats();
     await this.loadProfileFromBackend();
 
     window.scroll(0, 0);
@@ -108,6 +115,25 @@ export class ProfileComponent implements OnInit, OnDestroy {
     if (this.userDataSubscription) {
       this.userDataSubscription.unsubscribe();
     }
+    this.genreStatsSubscription?.unsubscribe();
+  }
+
+  loadGenreStats(): void {
+    this.genreStatsState = 'loading';
+    this.genreStatsSubscription?.unsubscribe();
+    this.genreStatsSubscription = this.userAnimeService.getGenreStats().subscribe({
+      next: (stats) => {
+        this.genreStats = stats;
+        this.genreStatsState = 'ready';
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        // I generi sono un di più: il resto del profilo resta com'è
+        console.error('Errore nel caricamento dei generi:', error);
+        this.genreStatsState = 'error';
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   async loadProfileFromBackend(): Promise<void> {
@@ -543,6 +569,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   }
 
   async refreshProfile(): Promise<void> {
+    this.loadGenreStats();
     await this.loadProfileFromBackend();
   }
 }
