@@ -1,0 +1,95 @@
+# TODO — Animazioni "wow ma sobrie"
+
+> Piano preparato l'8/12/2026, da riprendere. Niente è stato ancora modificato nel codice.
+> Decisioni prese: **tutti e 5 i pacchetti**, lavoro sul branch **`styling/animazioni`** (da creare partendo da `main`).
+
+## Come riprendere
+
+```bash
+cd frontend
+git switch main && git pull
+git switch -c styling/animazioni
+npm start   # http://localhost:4200
+```
+
+Poi chiedi a Claude: *"implementa ANIMAZIONI-TODO.md"* (con la skill `/styling`).
+
+## Principi (cosa evita l'effetto pacchiano)
+
+- Un'animazione parte solo quando cambia qualcosa: apri una pagina, compare un contenuto, clicchi un'azione. Mai per decorare.
+- Niente animazioni infinite, tilt 3D, particelle, testo sfumato.
+- Durate 180–450 ms, easing `--ease-out`, spostamenti ≤ 12px, hover al massimo -3px (`DESIGN.md` §7).
+- Solo CSS e API native del browser, quindi **0 kB in più nel bundle** (budget 550/700 kB).
+- Se il browser non supporta una funzione, la pagina funziona lo stesso senza animazione.
+- `prefers-reduced-motion`: nessun movimento.
+
+## Checklist
+
+### 0. Preparazione
+- [ ] Branch `styling/animazioni` creato
+- [ ] Nuovi token in `src/styles.css` `:root` se servono (`--dur-slow: 0.45s`, `--stagger: 35ms`), documentati in `DESIGN.md` §7
+
+### 1. Transizioni tra pagine + poster che "vola" (effetto wow principale)
+- [ ] `src/app/app.routes.ts` (~riga 104): aggiungere `withViewTransitions({ skipInitialTransition: true })` a `provideRouter`
+- [ ] `src/styles.css`: dare a header e footer un `view-transition-name` proprio, così restano fermi
+- [ ] `src/styles.css`: dissolvenza del contenuto più un leggero rise di 8px (`::view-transition-old/new(root)`), ~280 ms
+- [ ] Poster card → dettaglio, file `services/shared/anime-card.component.{html,ts,css}`:
+  - al click assegnare `view-transition-name: poster` **solo** all'immagine cliccata;
+  - passare l'URL del poster nello `state` del `routerLink`.
+- [ ] Poster card → dettaglio, file `components/anime-details/anime-details.component.{html,ts}` (~riga 13):
+  - la cover riceve lo stesso nome;
+  - durante il caricamento mostra subito il poster preso da `history.state`. Oggi c'è solo lo spinner, quindi il morph non avrebbe un elemento d'arrivo.
+- [ ] Controllare che "indietro" funzioni e che i browser senza supporto navighino normalmente
+
+### 2. Entrate a cascata delle griglie
+- [ ] Una keyframe globale `rise-in` in `styles.css` (opacity 0→1, translateY 10px→0, 400 ms)
+- [ ] `.anime-grid > *` e `.anime-list > *` con `animation-delay: calc(min(var(--i), 12) * var(--stagger))`
+- [ ] Impostare `[style.--i]="i"` nei `@for`:
+  - `home/top-anime/top-anime.component.html:33`
+  - `components/anime-search/anime-search.component.html:98`
+  - `anime-by-genre`, `seasonal-anime-page`, `watched-anime`, `favorite-anime`
+- [ ] Le card aggiunte da "Carica altri" entrano con la stessa cascata
+
+### 3. Hero e sezioni della home
+- [ ] `home/hero-section`: titolo, testo e pulsanti entrano in sequenza al primo caricamento (una volta sola)
+- [ ] I cerchi decorativi (`::before` / `::after`) seguono lo scroll con un parallax leggero (`animation-timeline: scroll()`)
+- [ ] Le sezioni sotto la piega (stagionali, casuale, generi) compaiono allo scroll (`animation-timeline: view()`)
+- [ ] Mettere tutto dentro `@supports (animation-timeline: view())`: senza supporto il contenuto è semplicemente visibile
+
+### 4. Micro-interazioni
+- [ ] `anime-details/favorite-toggle`: l'icona fa un "pop" (scale 1→1.25→1) con un anello che si allarga e svanisce, solo all'attivazione
+- [ ] `anime-details/star-rating`: le stelle si accendono in sequenza fino al voto scelto
+- [ ] `.segmented` globale (griglia/lista, filtri): un indicatore scivola sotto l'opzione attiva
+- [ ] `anime-details/episodes-tracker`: il numero di episodi fa un piccolo tick verticale quando cambia
+
+### 5. Caricamenti più eleganti
+- [ ] Skeleton a forma di card (usando la classe globale `.skeleton`) al posto dello spinner, in `top-anime`, `anime-search` e `anime-by-genre`
+- [ ] Dissolvenza dallo skeleton al contenuto reale
+- [ ] Il dropdown dei suggerimenti di ricerca (`header/search-suggest`) e l'overlay del profilo entrano con `@starting-style`
+  - L'uscita resta istantanea: per animare l'uscita di un `@if` serve `animate.leave` di Angular ≥ 20.2, che è fuori scope. Oggi è installato il 20.0.
+
+### Accessibilità
+- [ ] Nella media query `prefers-reduced-motion` di `styles.css` (~riga 1262) aggiungere:
+  ```css
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+  ```
+  La regola globale su `*` **non** copre questi pseudo-elementi.
+
+## Verifica finale
+- [ ] `npm run build`: typecheck e budget del bundle
+- [ ] `npx ng test --watch=false --browsers=ChromeHeadless`: card, header e home hanno spec
+- [ ] Playwright su Chrome a 1440 e 390 px, tema chiaro e scuro:
+  - percorso home → card → dettaglio (morph del poster) → indietro;
+  - ricerca con "Carica altri";
+  - preferito e voto.
+- [ ] Emulare `prefers-reduced-motion: reduce` e controllare che nulla si muova
+- [ ] Console senza errori; screenshot in `.playwright-mcp/`
+
+## Fonti
+- [Chrome for Developers – Motion guidance](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/motion)
+- [WebKit – Guide to scroll-driven animations](https://webkit.org/?p=17101)
+- [Una Kravets – Back to the future of web dev](https://una.github.io/back-to-the-future-of-web-dev/)
+- [Motion – Layout animations](https://motion.dev/docs/react-layout-animations)
+- [DEV – Framer Motion + View Transitions, 4 pattern](https://dev.to/kenimo49/framer-motion-view-transitions-api-4-ui-motion-patterns-that-stop-looking-ai-generated-25gg)
