@@ -62,13 +62,17 @@ describe('FriendService', () => {
   it('libreria e statistiche di un amico codificano lo username nel percorso', () => {
     service.getLibrary('Mario Rossi/2').subscribe();
     service.getStats('Mario Rossi/2').subscribe();
+    service.getGenreStats('Mario Rossi/2').subscribe();
 
     const library = httpMock.expectOne('/api/friends/Mario%20Rossi%2F2/library');
     const stats = httpMock.expectOne('/api/friends/Mario%20Rossi%2F2/stats');
+    const genres = httpMock.expectOne('/api/friends/Mario%20Rossi%2F2/genre-stats');
     expect(library.request.withCredentials).toBeTrue();
     expect(stats.request.withCredentials).toBeTrue();
+    expect(genres.request.withCredentials).toBeTrue();
     library.flush([]);
     stats.flush({});
+    genres.flush({ counted: 0, missing: 0, genres: [] });
   });
 });
 

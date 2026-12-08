@@ -67,6 +67,15 @@
       </div>
     </section>
   } @else {
+    @if (isFriendView) {
+      <app-genre-stats
+        class="friend-genres"
+        [title]="'I generi preferiti di ' + friendUsername"
+        [emptyText]="friendUsername + ' non ha ancora anime in lista da cui ricavare i generi.'"
+        [state]="friendGenreStatsState"
+        [stats]="friendGenreStats"
+      ></app-genre-stats>
+    }
     <section class="panel">
       <div class="section-header">
         <h2 class="section-title">

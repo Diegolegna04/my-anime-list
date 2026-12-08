@@ -98,6 +98,11 @@ describe('WatchedAnimeComponent', () => {
       // Riassunto non recuperato dal backend: i dettagli si chiedono a parte, come per la propria lista
       { animeId: 2, status: 'watching', episodesWatched: 1, anime: null },
     ]);
+    http.expectOne('/api/friends/Sara/genre-stats').flush({
+      counted: 2,
+      missing: 0,
+      genres: [{ malId: 1, name: 'Action', count: 2, percent: 100, avgRating: null }],
+    });
     expect(component.pendingDetails).toBe(1);
     http.expectOne('/api/anime-proxy/anime/2').flush({ data: summary(2, 'Alfa') });
 
@@ -107,6 +112,14 @@ describe('WatchedAnimeComponent', () => {
     expect(fixture.nativeElement.querySelector('.page-hero-title').textContent).toContain(
       'La lista di Sara',
     );
+    expect(component.friendGenreStatsState).toBe('ready');
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('app-genre-stats .genre-stats-title').textContent,
+    ).toContain('I generi preferiti di Sara');
+    expect(
+      fixture.nativeElement.querySelector('app-genre-stats .genre-name').textContent,
+    ).toContain('Action');
   });
 
   it('se non è tra gli amici lo dice, senza ripiegare sulla propria libreria', async () => {
@@ -117,6 +130,9 @@ describe('WatchedAnimeComponent', () => {
       .flush({ error: 'Non risulta tra i tuoi amici' }, { status: 404, statusText: 'Not Found' });
     http
       .expectOne('/api/friends/Luca/library')
+      .flush({ error: 'Non risulta tra i tuoi amici' }, { status: 404, statusText: 'Not Found' });
+    http
+      .expectOne('/api/friends/Luca/genre-stats')
       .flush({ error: 'Non risulta tra i tuoi amici' }, { status: 404, statusText: 'Not Found' });
     fixture.detectChanges();
 

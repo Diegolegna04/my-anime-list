@@ -177,6 +177,7 @@ describe('ProfileComponent - saveSettings', () => {
 
   it('Esc premuto dentro un campo delle impostazioni chiude il dialog', async () => {
     fixture.detectChanges();
+    httpMock.expectOne('/api/user-anime/genre-stats').flush({ counted: 0, missing: 0, genres: [] });
     httpMock.expectOne('/api/user-anime/stats').flush({});
     httpMock.expectOne('/api/user-anime/evidenza').flush([]);
     await fixture.whenStable();
@@ -283,6 +284,7 @@ describe('ProfileComponent - saveSettings', () => {
 
   it('aprendo le impostazioni il focus entra nel dialog', async () => {
     fixture.detectChanges();
+    httpMock.expectOne('/api/user-anime/genre-stats').flush({ counted: 0, missing: 0, genres: [] });
     httpMock.expectOne('/api/user-anime/stats').flush({});
     httpMock.expectOne('/api/user-anime/evidenza').flush([]);
     await fixture.whenStable();
@@ -296,5 +298,53 @@ describe('ProfileComponent - saveSettings', () => {
     httpMock
       .match('/api/friends')
       .forEach((req) => req.flush({ friends: [], incoming: [], outgoing: [] }));
+  });
+});
+
+describe('ProfileComponent - generi preferiti', () => {
+  let component: ProfileComponent;
+  let fixture: ComponentFixture<ProfileComponent>;
+  let httpMock: HttpTestingController;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ProfileComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ProfileComponent);
+    component = fixture.componentInstance;
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('carica i generi dal backend', () => {
+    component.loadGenreStats();
+    expect(component.genreStatsState).toBe('loading');
+
+    const req = httpMock.expectOne('/api/user-anime/genre-stats');
+    expect(req.request.withCredentials).toBeTrue();
+    const stats = {
+      counted: 2,
+      missing: 0,
+      genres: [{ malId: 1, name: 'Action', count: 2, percent: 100, avgRating: 8 }],
+    };
+    req.flush(stats);
+
+    expect(component.genreStatsState).toBe('ready');
+    expect(component.genreStats).toEqual(stats);
+  });
+
+  it('se il backend non risponde segna solo i generi come errore', () => {
+    spyOn(console, 'error');
+    component.loadGenreStats();
+
+    httpMock
+      .expectOne('/api/user-anime/genre-stats')
+      .flush({ error: 'x' }, { status: 503, statusText: 'Service Unavailable' });
+
+    expect(component.genreStatsState).toBe('error');
+    expect(component.genreStats).toBeNull();
   });
 });

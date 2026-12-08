@@ -25,6 +25,28 @@ export interface LibraryAnimeSummary {
   images?: { jpg?: { image_url?: string | null; large_image_url?: string | null } };
 }
 
+/** Un genere tra gli anime in lista ("Da vedere" esclusi) */
+export interface GenreStat {
+  /** null per i generi AniList senza corrispondenza su MyAnimeList: niente link */
+  malId: number | null;
+  name: string;
+  count: number;
+  /** Percentuale sugli anime classificati (counted) */
+  percent: number;
+  /** Media dei voti dati (0 esclusi); null se nessun voto */
+  avgRating: number | null;
+}
+
+/** Risposta di /api/user-anime/genre-stats (e di /api/friends/{username}/genre-stats) */
+export interface GenreStats {
+  /** Anime contati, cioè con i generi noti */
+  counted: number;
+  /** Anime di cui il backend non ha trovato i dati */
+  missing: number;
+  /** Ordinati per numero di anime, poi per voto medio */
+  genres: GenreStat[];
+}
+
 export interface LibraryEntry {
   animeId: number;
   status: UserAnime['status'];
@@ -90,6 +112,10 @@ export class UserAnimeService {
    */
   getLibrary(): Observable<LibraryEntry[]> {
     return this.http.get<LibraryEntry[]>(`${this.apiUrl}/library`, { withCredentials: true });
+  }
+
+  getGenreStats(): Observable<GenreStats> {
+    return this.http.get<GenreStats>(`${this.apiUrl}/genre-stats`, { withCredentials: true });
   }
 
   getFavorites(): Observable<any> {

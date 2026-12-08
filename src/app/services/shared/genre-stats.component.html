@@ -1,0 +1,67 @@
+<section class="genre-stats" [attr.aria-labelledby]="headingId">
+  <h3 class="genre-stats-title" [id]="headingId">
+    <i class="fas fa-chart-bar" aria-hidden="true"></i>
+    {{ title() }}
+  </h3>
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="genre-stats-loading" role="status">
+        @for (row of skeletonRows; track row) {
+          <span class="skeleton genre-skeleton"></span>
+        }
+        <span class="visually-hidden">Caricamento dei generi…</span>
+      </div>
+    }
+    @case ('error') {
+      <p class="genre-stats-message">
+        <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+        Non è stato possibile calcolare i generi. Riprova più tardi.
+      </p>
+    }
+    @default {
+      @if (top().length === 0) {
+        <p class="genre-stats-message">{{ emptyText() }}</p>
+      } @else {
+        <ol class="genre-list">
+          @for (genre of top(); track genre.name) {
+            <li class="genre-row">
+              <div class="genre-row-head">
+                @if (genre.malId !== null) {
+                  <a
+                    class="genre-name"
+                    [routerLink]="['/genres/anime-by-genre', genre.malId]"
+                    [queryParams]="{ name: genre.name }"
+                    >{{ genre.name }}</a
+                  >
+                } @else {
+                  <span class="genre-name">{{ genre.name }}</span>
+                }
+                <span class="genre-meta">
+                  {{ genre.count }} anime · {{ genre.percent }}%
+                  @if (genre.avgRating !== null) {
+                    <span class="genre-rating">
+                      · <i class="fas fa-star" aria-hidden="true"></i>
+                      <span class="visually-hidden">voto medio</span>
+                      {{ genre.avgRating }}
+                    </span>
+                  }
+                </span>
+              </div>
+              <div class="genre-bar" aria-hidden="true">
+                <span class="genre-bar-fill" [style.width.%]="genre.percent"></span>
+              </div>
+            </li>
+          }
+        </ol>
+      }
+      @if (missing() > 0) {
+        <p class="genre-stats-note">
+          {{ missing() }} anime non
+          {{ missing() === 1 ? 'è stato classificato' : 'sono stati classificati' }}: i loro dati
+          non sono ancora disponibili.
+        </p>
+      }
+    }
+  }
+</section>
