@@ -388,6 +388,7 @@
               cdkDrag
               role="link"
               tabindex="0"
+              [appPosterTransition]="anime.mal_id"
               (click)="goToDetails(anime.mal_id)"
               (keydown.enter)="goToDetails(anime.mal_id)"
             >

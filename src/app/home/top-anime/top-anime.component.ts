@@ -1,11 +1,18 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { AnimeCardComponent } from '../../services/shared/anime-card.component';
 import { TitleLanguageToggleComponent } from '../../services/shared/title-language-toggle.component';
+import { SegmentedIndicatorDirective } from '../../services/shared/motion';
+import { AnimeGridSkeletonComponent } from '../../services/shared/anime-grid-skeleton.component';
 
 @Component({
   selector: 'app-top-anime',
   standalone: true,
-  imports: [TitleLanguageToggleComponent, AnimeCardComponent],
+  imports: [
+    TitleLanguageToggleComponent,
+    AnimeCardComponent,
+    SegmentedIndicatorDirective,
+    AnimeGridSkeletonComponent,
+  ],
   templateUrl: './top-anime.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './top-anime.component.css',

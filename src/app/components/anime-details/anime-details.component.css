@@ -37,6 +37,16 @@
   object-fit: cover;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-medium);
+  /* Il poster piccolo della card resta sotto finché quello grande non arriva */
+  background-color: var(--bg-tertiary);
+  background-size: cover;
+  background-position: center;
+}
+
+.title-skeleton {
+  width: min(60%, 420px);
+  height: 2.3rem;
+  margin-bottom: 1.25rem;
 }
 
 .info-text {

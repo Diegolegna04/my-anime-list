@@ -44,6 +44,22 @@
   transform: scale(1.2);
 }
 
+/* Anello che si allarga e svanisce quando diventa preferito (FavoriteToggleComponent.pop) */
+.heart {
+  position: relative;
+  display: inline-flex;
+}
+
+.heart-ring {
+  position: absolute;
+  inset: -5px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: var(--text-on-accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
 @media (max-width: 768px) {
   .preferito-section {
     flex-direction: column;

@@ -2,6 +2,7 @@
   class="anime-card"
   [class.list-card]="viewMode === 'list'"
   [routerLink]="['/anime', anime.mal_id]"
+  [appPosterTransition]="anime.mal_id"
   [title]="title"
 >
   @if (rank !== null) {

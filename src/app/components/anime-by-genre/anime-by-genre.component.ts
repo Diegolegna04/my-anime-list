@@ -9,6 +9,8 @@ import {
 } from '../../services/constants/anime-genre-descriptions';
 import { getGenreIcon } from '../../services/constants/genre-icons';
 import { TitleLanguageToggleComponent } from '../../services/shared/title-language-toggle.component';
+import { SegmentedIndicatorDirective } from '../../services/shared/motion';
+import { AnimeGridSkeletonComponent } from '../../services/shared/anime-grid-skeleton.component';
 
 @Component({
   selector: 'app-anime-by-genre',
@@ -16,7 +18,13 @@ import { TitleLanguageToggleComponent } from '../../services/shared/title-langua
   templateUrl: './anime-by-genre.component.html',
   styleUrls: ['./anime-by-genre.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [TitleLanguageToggleComponent, AnimeCardComponent, RouterLink],
+  imports: [
+    TitleLanguageToggleComponent,
+    AnimeCardComponent,
+    RouterLink,
+    SegmentedIndicatorDirective,
+    AnimeGridSkeletonComponent,
+  ],
 })
 export class AnimeByGenreComponent implements OnInit {
   animeList: any[] = [];

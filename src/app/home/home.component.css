@@ -5,6 +5,21 @@
   padding: 0 20px;
 }
 
+/* Le sezioni sotto la piega compaiono mentre entrano nello schermo.
+   Senza supporto (o con movimento ridotto) sono semplicemente visibili */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    app-seasonal-anime,
+    app-random-anime,
+    app-genres-home {
+      display: block;
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 180px;
+    }
+  }
+}
+
 @media (max-width: 768px) {
   .dashboard-container {
     padding: 0 1rem;

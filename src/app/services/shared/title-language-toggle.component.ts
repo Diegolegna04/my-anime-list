@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { SegmentedIndicatorDirective } from './motion';
 
 export type TitleLanguage = 'english' | 'original';
 
@@ -11,6 +12,7 @@ export type TitleLanguage = 'english' | 'original';
 @Component({
   selector: 'app-title-language-toggle',
   standalone: true,
+  imports: [SegmentedIndicatorDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="segmented" role="group" aria-label="Lingua dei titoli">

@@ -11,6 +11,7 @@ import { HttpClient } from '@angular/common/http';
 import { Subject, takeUntil, finalize } from 'rxjs';
 import { AnimeService } from '../../services/anime.service';
 import { withCleanSynopsis } from '../../services/anime-utils';
+import { takePendingPoster } from '../../services/shared/poster-transition';
 import { UserAnime, UserAnimeService } from '../../services/userAnimeService.service';
 import { AnimeInfoCardComponent } from './anime-info-card/anime-info-card.component';
 import {
@@ -71,6 +72,8 @@ export class AnimeDetailsComponent implements OnInit, OnDestroy {
   isTranslating = false;
   isLoadingUserData = true;
   isLoadingAnimeData = true;
+  /** Poster della card cliccata: si vede subito mentre la scheda carica (e fa da arrivo al volo del poster) */
+  posterPreview: string | null = null;
   /** Su telefono la sinossi parte chiusa a 6 righe */
   synopsisExpanded = false;
   private destroy$ = new Subject<void>();
@@ -122,6 +125,7 @@ export class AnimeDetailsComponent implements OnInit, OnDestroy {
   private loadAllData(): void {
     this.reload$.next();
     this.isLoadingAnimeData = true;
+    this.posterPreview = takePendingPoster(this.animeId);
     this.synopsisExpanded = false;
     this.isLoadingUserData = true;
     this.episodesSaveStatus = 'idle';

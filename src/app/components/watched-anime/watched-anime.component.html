@@ -156,11 +156,13 @@
 
       @if (!isLoading && filteredAnime.length > 0) {
         <div class="anime-grid">
-          @for (anime of filteredAnime; track anime.id) {
+          @for (anime of filteredAnime; track anime.id; let i = $index) {
             <div
               class="anime-card"
+              [style.--i]="i"
               role="link"
               tabindex="0"
+              [appPosterTransition]="anime.details?.data?.mal_id"
               (click)="goToDetails(anime.details?.data?.mal_id)"
               (keydown.enter)="goToDetails(anime.details?.data?.mal_id)"
             >

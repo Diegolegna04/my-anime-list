@@ -1,12 +1,16 @@
 import {
+  ActivatedRouteSnapshot,
   PreloadAllModules,
   provideRouter,
   Routes,
+  ViewTransitionInfo,
   withInMemoryScrolling,
   withPreloading,
+  withViewTransitions,
 } from '@angular/router';
 import { HomeComponent } from './home/home.component';
 import { authGuard } from './auth.guard';
+import { clearPosterTransition } from './services/shared/poster-transition';
 
 // Solo la home è nel bundle iniziale: le altre pagine sono chunk separati,
 // scaricati in background subito dopo l'avvio (PreloadAllModules).
@@ -106,5 +110,27 @@ export const appRouterProviders = [
     // Ogni nuova pagina parte dall'alto; con "indietro" si ritrova il punto in cui si era
     withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
     withPreloading(PreloadAllModules),
+    // Dissolvenza tra le pagine e poster che vola dalla card alla scheda
+    // (stili in styles.css). Senza supporto nel browser si naviga come prima.
+    withViewTransitions({ skipInitialTransition: true, onViewTransitionCreated }),
   ),
 ];
+
+/** Percorso della rotta senza query string, per esempio "anime/21" */
+function routePath(snapshot: ActivatedRouteSnapshot): string {
+  const parts: string[] = [];
+  for (let s: ActivatedRouteSnapshot | null = snapshot; s; s = s.firstChild) {
+    parts.push(...s.url.map((segment) => segment.path));
+  }
+  return parts.join('/');
+}
+
+function onViewTransitionCreated({ transition, from, to }: ViewTransitionInfo): void {
+  // Se cambia solo la query (una nuova ricerca, un filtro) la pagina resta la stessa:
+  // niente dissolvenza, il contenuto si aggiorna da sé
+  if (routePath(from) === routePath(to)) {
+    transition.skipTransition();
+  }
+  // Il nome "poster" deve restare su un solo elemento: via appena finisce
+  transition.finished.finally(clearPosterTransition);
+}

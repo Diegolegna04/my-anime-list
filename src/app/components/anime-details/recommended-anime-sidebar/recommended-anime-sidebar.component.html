@@ -40,7 +40,11 @@
       } @else {
         <div class="recommended-list">
           @for (anime of displayedAnime; track anime.mal_id) {
-            <a class="recommended-card" [routerLink]="'/anime/' + anime.mal_id">
+            <a
+              class="recommended-card"
+              [routerLink]="'/anime/' + anime.mal_id"
+              [appPosterTransition]="anime.mal_id"
+            >
               <img [src]="anime.images.jpg.image_url" alt="" loading="lazy" decoding="async" />
               <h4>{{ anime.title }}</h4>
             </a>

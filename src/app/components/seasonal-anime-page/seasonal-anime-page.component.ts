@@ -14,11 +14,17 @@ import {
 import { SeasonService } from '../../services/season.service';
 import { TitleLanguageToggleComponent } from '../../services/shared/title-language-toggle.component';
 import { AnimeCardComponent } from '../../services/shared/anime-card.component';
+import { SegmentedIndicatorDirective } from '../../services/shared/motion';
 
 @Component({
   selector: 'app-seasonal-anime',
   standalone: true,
-  imports: [TitleLanguageToggleComponent, AnimeCardComponent, RouterLink],
+  imports: [
+    TitleLanguageToggleComponent,
+    AnimeCardComponent,
+    RouterLink,
+    SegmentedIndicatorDirective,
+  ],
   templateUrl: './seasonal-anime-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./seasonal-anime-page.component.css'],

@@ -36,12 +36,14 @@
 
       <!-- Lista Anime -->
       <div class="anime-grid">
-        @for (anime of favoriteAnime; track anime.id) {
+        @for (anime of favoriteAnime; track anime.id; let i = $index) {
           @if (anime.details?.data) {
             <div
               class="anime-card"
+              [style.--i]="i"
               role="link"
               tabindex="0"
+              [appPosterTransition]="anime.details.data.mal_id"
               (click)="goToDetails(anime.details.data.mal_id)"
               (keydown.enter)="goToDetails(anime.details.data.mal_id)"
             >

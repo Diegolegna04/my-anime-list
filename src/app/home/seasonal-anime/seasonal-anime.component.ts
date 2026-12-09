@@ -12,11 +12,12 @@ import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SeasonRef, seasonLabel, seasonSlug } from '../../services/anime-utils';
 import { LIST_STATUS_META, UserListService } from '../../services/user-list.service';
+import { PosterTransitionDirective } from '../../services/shared/poster-transition';
 
 @Component({
   selector: 'app-seasonal-anime',
   standalone: true,
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, PosterTransitionDirective],
   templateUrl: './seasonal-anime.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './seasonal-anime.component.css',

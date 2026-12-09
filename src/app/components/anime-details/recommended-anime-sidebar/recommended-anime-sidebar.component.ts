@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 
 import { RouterLink } from '@angular/router';
+import { PosterTransitionDirective } from '../../../services/shared/poster-transition';
 
 export interface RecommendedAnime {
   mal_id: number;
@@ -23,7 +24,7 @@ export interface RecommendedAnime {
 @Component({
   selector: 'app-recommended-anime-sidebar',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, PosterTransitionDirective],
   templateUrl: './recommended-anime-sidebar.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./recommended-anime-sidebar.component.css'],

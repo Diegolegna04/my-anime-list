@@ -1,5 +1,19 @@
 <div class="page">
-  @if (isLoadingAnimeData) {
+  @if (isLoadingAnimeData && posterPreview) {
+    <!-- Arrivo dalla card: il poster è già al suo posto, il resto carica -->
+    <div class="anime-detail panel">
+      <div class="main-content">
+        <span class="skeleton title-skeleton" aria-hidden="true"></span>
+        <div class="anime-info">
+          <img [src]="posterPreview" alt="" class="cover-image vt-poster" />
+          <div class="info-text loading-state" role="status">
+            <div class="spinner" aria-hidden="true"></div>
+            <p>Caricamento anime...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else if (isLoadingAnimeData) {
     <div class="loading-state loading-container" role="status">
       <div class="spinner" aria-hidden="true"></div>
       <p>Caricamento anime...</p>
@@ -15,6 +29,7 @@
             [alt]="animeDetails.title"
             class="cover-image"
             fetchpriority="high"
+            [style.background-image]="posterPreview ? 'url(' + posterPreview + ')' : null"
           />
 
           <div class="info-text">

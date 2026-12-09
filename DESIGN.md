@@ -37,6 +37,17 @@ Token e classi stanno in `src/styles.css`. I componenti li usano e non ridefinis
    - niente `transition: all`;
    - al massimo `translateY(-2px/-3px)` al passaggio del mouse.
    - Il rispetto di `prefers-reduced-motion` è globale.
+   - Un'animazione parte solo quando cambia qualcosa (si apre una pagina, compare un contenuto, si fa un'azione), mai per decorare. Niente animazioni infinite, tilt 3D, particelle. Solo CSS e API del browser, nessuna libreria.
+   - Token: `--dur` (0.3s) per indicatori e overlay, `--dur-slow` (0.45s) per entrate e poster, `--stagger` (35ms) tra una card e l'altra. Spostamenti di entrata ≤ 12px.
+   - **Già pronti, da riusare:**
+     - `@keyframes rise-in` / `fade-in` / `fade-out` globali;
+     - le card dentro `.anime-grid` / `.anime-list` entrano a cascata da sole; l'indice si passa con `[style.--i]="i % 25"` (25 = una pagina di "Carica altri");
+     - cambio pagina con le View Transitions del router (`app.routes.ts`): header e footer restano fermi, il resto sfuma. Se cambia solo la query la transizione salta;
+     - poster che vola dalla card alla scheda: `[appPosterTransition]="anime.mal_id"` sul link della card (`services/shared/poster-transition.ts`);
+     - `.segmented`: l'indicatore scivola da solo se il componente importa `SegmentedIndicatorDirective` (`services/shared/motion.ts`);
+     - micro-animazioni al clic con `playMotion()` (`motion.ts`), che controlla da sé `prefers-reduced-motion`: la regola globale non copre la Web Animations API;
+     - caricamento delle griglie: `<app-anime-grid-skeleton>` invece dello spinner;
+     - entrata di tendine e overlay con `@starting-style` in `styles.css` (non nei componenti: Angular non riscrive i selettori lì dentro).
 8. **Un solo spinner** (`.spinner`, `.spinner-sm` nei pulsanti) e **una sola `@keyframes spin`**, quella globale. Non ridefinirla nei componenti.
 9. **Focus da tastiera:** l'anello globale `:focus-visible` c'è già. Non va rimosso con `outline: none` a meno di sostituirlo con un'alternativa visibile, per esempio bordo accento più `box-shadow: 0 0 0 3px var(--accent-ring)`.
 10. **Tema scuro:** tutto deve funzionare con `.dark-theme` sull'`<html>` usando solo i token. Nei componenti non servono regole `:host-context(.dark-theme)`, salvo casi davvero eccezionali.

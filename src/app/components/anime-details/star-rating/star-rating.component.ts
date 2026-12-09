@@ -1,5 +1,14 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  Output,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { playMotion } from '../../../services/shared/motion';
 
 export type RatingSize = 'small' | 'medium' | 'large';
 export type RatingColor = 'default' | 'gold' | 'red' | 'blue' | 'purple';
@@ -29,6 +38,8 @@ export class StarRatingComponent {
 
   // Stato interno per hover
   hoveredRating = 0;
+
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /**
    * Genera array di stelle da visualizzare
@@ -78,6 +89,24 @@ export class StarRatingComponent {
 
     this.rating = starNumber;
     this.ratingChanged.emit(starNumber);
+    this.igniteStars(starNumber);
+  }
+
+  /** Le stelle fino al voto scelto si accendono in sequenza, una ogni 30 ms */
+  private igniteStars(upTo: number): void {
+    const icons = this.host.nativeElement.querySelectorAll('.star-icon');
+    icons.forEach((icon, index) => {
+      if (index >= upTo) return;
+      // Nessun keyframe finale: l'animazione torna da sola alla scala dell'hover
+      playMotion(
+        icon,
+        [
+          { transform: 'scale(0.8)', opacity: 0.35, offset: 0 },
+          { transform: 'scale(1.3)', opacity: 1, offset: 0.45 },
+        ],
+        { duration: 300, delay: index * 30 },
+      );
+    });
   }
 
   /**

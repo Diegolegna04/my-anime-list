@@ -10,6 +10,7 @@ import { RouterLink } from '@angular/router';
 import { GenreService, Genre, GenreCategory } from '../services/genre.service';
 import { getGenreShortDescription } from '../services/constants/anime-genre-descriptions';
 import { getGenreIcon } from '../services/constants/genre-icons';
+import { SegmentedIndicatorDirective } from '../services/shared/motion';
 
 type CategoryFilter = GenreCategory | 'all';
 type SortOrder = 'name' | 'count';
@@ -53,7 +54,7 @@ function normalize(text: string): string {
   templateUrl: './genres.component.html',
   styleUrls: ['./genres.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterLink],
+  imports: [RouterLink, SegmentedIndicatorDirective],
 })
 export class GenresComponent implements OnInit {
   private genreService = inject(GenreService);

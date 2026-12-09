@@ -87,16 +87,18 @@
       </div>
 
       @if (isLoading) {
-        <div class="loading-state" role="status">
-          <span class="spinner" aria-hidden="true"></span>
-          <p>Caricamento risultati completi...</p>
-        </div>
+        <app-anime-grid-skeleton
+          [list]="!isGridView"
+          [count]="isGridView ? 10 : 4"
+          label="Caricamento risultati completi..."
+        ></app-anime-grid-skeleton>
       }
 
       @if (!isLoading && displayedResults.length > 0) {
         <div [class]="isGridView ? 'anime-grid' : 'anime-list'">
-          @for (anime of displayedResults; track anime.mal_id) {
+          @for (anime of displayedResults; track anime.mal_id; let i = $index) {
             <app-anime-card
+              [style.--i]="i % 25"
               [anime]="anime"
               [titleLanguage]="titleLanguage"
               [viewMode]="isGridView ? 'grid' : 'list'"
