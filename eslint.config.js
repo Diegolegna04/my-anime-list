@@ -37,6 +37,10 @@ export default tseslint.config(
       // Molti costruttori usano ancora l'iniezione classica: si migra con
       // `ng generate @angular/core:inject` in un lavoro a parte.
       '@angular-eslint/prefer-inject': 'warn',
+      // Da Angular 22 il default è OnPush: la migrazione ha messo `Eager` sui componenti
+      // che non lo dichiaravano, per lasciarli come prima. Il passaggio a OnPush si fa
+      // componente per componente, in un lavoro a parte.
+      '@angular-eslint/prefer-on-push-component-change-detection': 'warn',
       // `({ campo, ...resto }) => resto` serve a togliere un campo.
       '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
     },

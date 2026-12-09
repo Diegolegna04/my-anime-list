@@ -4,7 +4,7 @@ Client Angular del clone di MyAnimeList. Consuma il backend Quarkus (repo sorell
 
 ## Stack
 
-- Angular 20 (standalone components, signals, RxJS) — vedi `package.json`, dipendenze `@angular/*` `^20.0.0`
+- Angular 22 (standalone components, signals, RxJS) — vedi `package.json`, dipendenze `@angular/*` `^22.3.2`
 - `@angular/cdk` (drag & drop nella pagina profilo)
 - Test: Karma + Jasmine
 

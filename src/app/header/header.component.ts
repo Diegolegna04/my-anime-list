@@ -1,4 +1,12 @@
-import { Component, ElementRef, HostListener, NgZone, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  NgZone,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { NavigationStart, Router, RouterLink } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnimeService } from '../services/anime.service';
@@ -22,6 +30,7 @@ const SCROLL_IDLE_MS = 120;
   templateUrl: './header.component.html',
   standalone: true,
   styleUrls: ['./header.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     // Con il Tab si può entrare nell'header anche quando è nascosto: ricompare
     '(focusin)': 'reveal()',

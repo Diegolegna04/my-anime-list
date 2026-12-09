@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AnimeService } from '../../services/anime.service';
 import { GenreCategory, GenreService } from '../../services/genre.service';
@@ -15,6 +15,7 @@ import { TitleLanguageToggleComponent } from '../../services/shared/title-langua
   standalone: true,
   templateUrl: './anime-by-genre.component.html',
   styleUrls: ['./anime-by-genre.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TitleLanguageToggleComponent, AnimeCardComponent, RouterLink],
 })
 export class AnimeByGenreComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 import { AnimeService } from '../services/anime.service';
@@ -16,6 +16,7 @@ import { GenresHomeComponent } from './genres-home/genres-home.component';
   standalone: true,
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     RandomAnimeComponent,
     HeroSectionComponent,

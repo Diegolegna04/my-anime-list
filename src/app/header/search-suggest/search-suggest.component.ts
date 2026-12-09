@@ -1,4 +1,4 @@
-import { Component, input, output, model } from '@angular/core';
+import { Component, input, output, model, ChangeDetectionStrategy } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LIST_STATUS_META, UserListService } from '../../services/user-list.service';
@@ -12,6 +12,7 @@ import { LIST_STATUS_META, UserListService } from '../../services/user-list.serv
   standalone: true,
   imports: [RouterLink, DecimalPipe],
   templateUrl: './search-suggest.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./search-suggest.component.css'],
 })
 export class SearchSuggestComponent {

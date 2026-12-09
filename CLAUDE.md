@@ -5,7 +5,8 @@ Architettura, autenticazione e integrazione col backend: `PROJECT.md`. Sistema v
 
 ## Stack
 
-- Angular 20 (componenti standalone, signals, RxJS), TypeScript 5.8.
+- Angular 22 (componenti standalone, signals, RxJS), TypeScript 6.0. Node ≥ 22.22.3 o ≥ 24.15.
+- Change detection: l'app usa ancora zone.js (`provideZoneChangeDetection()` in `src/main.ts`). Da Angular 22 il default dei componenti è OnPush: quelli scritti prima hanno `ChangeDetectionStrategy.Eager` per comportarsi come allora, e il lint lo segnala come avviso. I componenti nuovi vanno scritti OnPush (con signals o `markForCheck()`).
 - CSS puro per componente (`*.component.css`); token e classi globali in `src/styles.css`. Niente Tailwind, niente SCSS.
 - Icone: Font Awesome 6.0.0-beta3 da CDN (`src/index.html`). Nessun webfont: il testo usa `--font-sans` (oggi solo `sans-serif`).
 - `@angular/cdk` (drag & drop nel profilo).

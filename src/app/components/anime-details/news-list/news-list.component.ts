@@ -1,5 +1,13 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { AnimeNews } from '../../../services/anime.models';
 
 export type { AnimeNews };
@@ -7,8 +15,9 @@ export type { AnimeNews };
 @Component({
   selector: 'app-news-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './news-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./news-list.component.css'],
 })
 export class NewsListComponent implements OnChanges {

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { AnimeCardComponent } from '../../services/shared/anime-card.component';
 import { TitleLanguageToggleComponent } from '../../services/shared/title-language-toggle.component';
 
@@ -7,6 +7,7 @@ import { TitleLanguageToggleComponent } from '../../services/shared/title-langua
   standalone: true,
   imports: [TitleLanguageToggleComponent, AnimeCardComponent],
   templateUrl: './top-anime.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './top-anime.component.css',
 })
 export class TopAnimeComponent {

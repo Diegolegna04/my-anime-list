@@ -6,6 +6,7 @@ import {
   SimpleChanges,
   ViewChild,
   ElementRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -17,6 +18,7 @@ import { LIST_STATUS_META, UserListService } from '../../services/user-list.serv
   standalone: true,
   imports: [RouterLink, DecimalPipe],
   templateUrl: './seasonal-anime.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './seasonal-anime.component.css',
 })
 export class SeasonalAnimeComponent implements OnInit, OnChanges {

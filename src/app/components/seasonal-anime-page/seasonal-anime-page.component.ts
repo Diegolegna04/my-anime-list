@@ -1,6 +1,6 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { CommonModule } from '@angular/common';
+
 import { Subscription } from 'rxjs';
 import { AnimeService } from '../../services/anime.service';
 import {
@@ -18,8 +18,9 @@ import { AnimeCardComponent } from '../../services/shared/anime-card.component';
 @Component({
   selector: 'app-seasonal-anime',
   standalone: true,
-  imports: [TitleLanguageToggleComponent, AnimeCardComponent, CommonModule, RouterLink],
+  imports: [TitleLanguageToggleComponent, AnimeCardComponent, RouterLink],
   templateUrl: './seasonal-anime-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./seasonal-anime-page.component.css'],
 })
 export class SeasonalAnimePageComponent implements OnInit, OnDestroy {

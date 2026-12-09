@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LIST_STATUS_META, UserListService } from '../user-list.service';
@@ -9,6 +9,7 @@ import { cleanSynopsis } from '../anime-utils';
   standalone: true,
   imports: [RouterLink, DecimalPipe],
   templateUrl: './anime-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './anime-card.component.css',
 })
 export class AnimeCardComponent {

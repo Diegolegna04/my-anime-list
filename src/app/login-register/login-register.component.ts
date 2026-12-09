@@ -1,6 +1,6 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Location, NgClass, NgIf } from '@angular/common';
+import { Location, NgClass } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
@@ -10,9 +10,10 @@ const AUTH_PAGES = ['/register-login', '/verify-email', '/forgot-password', '/re
 
 @Component({
   selector: 'app-login-register',
-  imports: [FormsModule, NgClass, NgIf, RouterLink],
+  imports: [FormsModule, NgClass, RouterLink],
   templateUrl: './login-register.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './login-register.component.css',
 })
 export class LoginRegisterComponent implements OnInit, OnDestroy {
@@ -38,7 +39,7 @@ export class LoginRegisterComponent implements OnInit, OnDestroy {
   ) {
     // Letto nel costruttore: la navigazione verso questa pagina è ancora in corso
     this.previousUrl =
-      this.route.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString() ?? null;
+      this.route.currentNavigation()?.previousNavigation?.finalUrl?.toString() ?? null;
   }
 
   ngOnInit(): void {

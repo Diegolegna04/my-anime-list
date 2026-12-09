@@ -1,4 +1,11 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GenreService, Genre, GenreCategory } from '../services/genre.service';
 import { getGenreShortDescription } from '../services/constants/anime-genre-descriptions';
@@ -45,6 +52,7 @@ function normalize(text: string): string {
   standalone: true,
   templateUrl: './genres.component.html',
   styleUrls: ['./genres.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterLink],
 })
 export class GenresComponent implements OnInit {

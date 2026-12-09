@@ -22,7 +22,7 @@ Rispondi nella lingua dell'utente. Segui i passi **in ordine**; non saltare la v
 
 - Cerca `PRODUCT.md` e `DESIGN.md` (radice, `docs/`, `.agents/context/`). Se `PRODUCT.md` manca, esegui prima `impeccable init` (con intervista) e poi riprendi da qui.
 - Leggi `CLAUDE.md` e `PROJECT.md` e rispetta le loro regole. `DESIGN.md` (radice del progetto) è vincolante: token, icone, forme, movimento, tema scuro.
-- Progetto **Angular 20** (componenti standalone, CSS per componente, niente Tailwind). Leggi i token in `src/styles.css`, i font e le icone caricati in `src/index.html` (Font Awesome 6.0.0-beta3, nessun webfont) e almeno un componente rappresentativo del target (`.html` + `.css` + `.ts`).
+- Progetto **Angular 22** (componenti standalone, CSS per componente, niente Tailwind). Leggi i token in `src/styles.css`, i font e le icone caricati in `src/index.html` (Font Awesome 6.0.0-beta3, nessun webfont) e almeno un componente rappresentativo del target (`.html` + `.css` + `.ts`).
 - **Priorità in caso di conflitto:** PRODUCT.md > identità già esistente (colori brand, font scelti, palette per brand) > regole delle skill. Se due skill estetiche si contraddicono, chiedi all'utente.
 
 ## 3. Scelta delle skill

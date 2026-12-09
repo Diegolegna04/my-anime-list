@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
   standalone: true,
   imports: [RouterLink],
   templateUrl: './genres-home.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './genres-home.component.css',
 })
 export class GenresHomeComponent {

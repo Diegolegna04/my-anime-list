@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GenreStat, GenreStats } from '../userAnimeService.service';
 
@@ -17,6 +17,7 @@ let nextId = 0;
   standalone: true,
   imports: [RouterLink],
   templateUrl: './genre-stats.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./genre-stats.component.css'],
 })
 export class GenreStatsComponent {

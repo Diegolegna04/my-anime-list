@@ -1,8 +1,8 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AnimeService } from '../../services/anime.service';
 import { AnimeCardComponent } from '../../services/shared/anime-card.component';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { EMPTY, from, of, Subscription } from 'rxjs';
 import { catchError, mergeMap, switchMap } from 'rxjs/operators';
@@ -12,13 +12,8 @@ import { TitleLanguageToggleComponent } from '../../services/shared/title-langua
   selector: 'app-anime-search',
   templateUrl: './anime-search.component.html',
   styleUrls: ['./anime-search.component.css'],
-  imports: [
-    TitleLanguageToggleComponent,
-    CommonModule,
-    FormsModule,
-    AnimeCardComponent,
-    RouterLink,
-  ],
+  imports: [TitleLanguageToggleComponent, FormsModule, AnimeCardComponent, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class AnimeSearchComponent implements OnInit, OnDestroy {
