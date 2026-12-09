@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { scrollBehavior } from '../../services/shared/motion';
 
 /** L'entrata del banner si vede solo alla prima apertura della home, non a ogni ritorno */
 let introPlayed = false;
@@ -24,7 +25,7 @@ export class HeroSectionComponent {
 
   /** Porta alla classifica, la prima sezione sotto il banner */
   onTopAnimeClick(): void {
-    document.getElementById('top-anime')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('top-anime')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     this.topAnimeClick.emit();
   }
 }

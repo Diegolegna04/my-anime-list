@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 import { SeasonRef, seasonLabel, seasonSlug } from '../../services/anime-utils';
 import { LIST_STATUS_META, UserListService } from '../../services/user-list.service';
 import { PosterTransitionDirective } from '../../services/shared/poster-transition';
+import { scrollBehavior } from '../../services/shared/motion';
 
 @Component({
   selector: 'app-seasonal-anime',
@@ -73,7 +74,7 @@ export class SeasonalAnimeComponent implements OnInit, OnChanges {
     if (!el) return;
 
     const scrollAmount = el.clientWidth * 0.9 * direction;
-    el.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    el.scrollBy({ left: scrollAmount, behavior: scrollBehavior() });
   }
 
   nextSlide(): void {

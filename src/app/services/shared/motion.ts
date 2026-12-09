@@ -7,6 +7,11 @@ export function prefersReducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/** Scorrimento via JS: liscio, ma secco con reduced-motion (la regola CSS non lo copre) */
+export function scrollBehavior(): ScrollBehavior {
+  return prefersReducedMotion() ? 'auto' : 'smooth';
+}
+
 /**
  * Micro-animazione con la Web Animations API. La regola globale di styles.css
  * su prefers-reduced-motion non tocca queste animazioni: il controllo è qui.

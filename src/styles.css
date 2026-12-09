@@ -37,8 +37,8 @@ body {
    (theme-ready viene aggiunta da ThemeService dopo il primo frame) */
 .theme-ready body {
   transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+    background-color var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out);
 }
 
 /* I controlli dei form non ereditano il font per default */
@@ -379,7 +379,7 @@ app-footer {
 }
 
 ::view-transition-new(root) {
-  animation: vt-page-in 280ms var(--ease-out) both;
+  animation: vt-page-in var(--dur) var(--ease-out) both;
 }
 
 @keyframes vt-page-in {
@@ -536,7 +536,7 @@ app-footer {
   border-radius: var(--radius-lg);
   background-color: var(--card-bg);
   box-shadow: var(--card-shadow);
-  transition: background-color 0.3s ease;
+  transition: background-color var(--dur) var(--ease-out);
 }
 
 /* Intestazione di sezione dentro un pannello */
