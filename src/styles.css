@@ -97,14 +97,15 @@ input[type='button'] {
   --hero-gradient: linear-gradient(135deg, #6a45e5 0%, #7c4dff 100%);
   --button-gradient: linear-gradient(135deg, var(--accent-color), var(--accent-hover));
 
-  /* Stati */
-  --success-color: #1e8e3e;
+  /* Stati. Toni scuri: come testo sul fondo tenue dei badge (14% del colore)
+     reggono 4.5:1 anche su --bg-secondary; i toni Google di prima scendevano a 3.4 */
+  --success-color: #137333;
   --success-bg: #e6f4ea;
-  --warning-color: #b45309;
+  --warning-color: #92400e;
   --warning-bg: #fef3c7;
-  --error-color: #d93025;
+  --error-color: #b3261e;
   --error-bg: #fce8e6;
-  --info-color: #1a73e8;
+  --info-color: #1558b0;
   --info-bg: #e8f0fe;
 
   /* Evidenza calda della home (etichette HOT/stagione) e stelle del voto.
@@ -119,11 +120,11 @@ input[type='button'] {
   --scrim: rgba(0, 0, 0, 0.55);
 
   /* Stati della lista anime (stesso colore in tutte le pagine) */
-  --status-watching: #1a73e8;
-  --status-completed: #1e8e3e;
-  --status-plan: #7c3aed;
-  --status-on-hold: #b45309;
-  --status-dropped: #d93025;
+  --status-watching: #1558b0;
+  --status-completed: #137333;
+  --status-plan: #6d28d9;
+  --status-on-hold: #92400e;
+  --status-dropped: #b3261e;
 
   /* Categorie dei generi */
   --cat-genres: #6a45e5;
@@ -944,7 +945,7 @@ app-footer {
 
 .select {
   width: auto;
-  height: 38px;
+  height: 44px;
   padding: 0 2.2rem 0 1rem;
   border-radius: var(--radius-pill);
   font-size: 0.9rem;
@@ -1241,6 +1242,58 @@ a.chip:hover {
 }
 
 /* Testo solo per i lettori di schermo */
+/*
+ * Area di tocco di almeno 44×44 (PRODUCT.md) per i controlli piccoli, senza
+ * ingrandirne il disegno: un ::after invisibile, centrato, prende il tocco.
+ * Nessuno di questi selettori usa già ::after.
+ */
+.btn-sm,
+.btn-icon,
+.segmented button,
+a.chip,
+.page-hero-back,
+button.link {
+  position: relative;
+}
+
+.btn-sm::after,
+.btn-icon::after,
+.segmented button::after,
+a.chip::after,
+.page-hero-back::after,
+button.link::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* "Vai al contenuto": primo elemento del Tab, visibile solo quando ha il focus */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 10000;
+  padding: 0.75rem 1.1rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-color);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-heavy);
+  transform: translateY(-200%);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

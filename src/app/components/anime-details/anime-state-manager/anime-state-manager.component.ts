@@ -141,10 +141,19 @@ export class AnimeStateManagerComponent implements OnChanges {
   }
 
   /**
-   * Verifica se un bottone è disabilitato
+   * Verifica se un bottone è disabilitato (anche lo stato già scelto: cliccarlo non fa nulla)
    */
   isDisabled(state: AnimeState): boolean {
-    return !this.loggedIn || this.disabled || this.isLoading || this.currentState === state;
+    return this.isUnavailable() || this.currentState === state;
+  }
+
+  /**
+   * Pulsanti spenti del tutto (fuori dal Tab): da sloggati, in caricamento o se disattivato.
+   * Lo stato già scelto invece resta raggiungibile, con aria-disabled: così da
+   * tastiera e col lettore di schermo si sente qual è lo stato attuale.
+   */
+  isUnavailable(): boolean {
+    return !this.loggedIn || this.disabled || this.isLoading;
   }
 
   /**

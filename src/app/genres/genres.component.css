@@ -237,11 +237,42 @@
     display: none;
   }
 
+  /* Bordo destro sfumato: dice che ci sono altri filtri oltre lo schermo.
+     Dove c'è lo scroll-driven sparisce arrivati in fondo */
+  .filters {
+    --filters-fade: 2.5rem;
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--filters-fade)), transparent);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .filters {
+      animation: filters-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+
   .filters button {
     flex-shrink: 0;
   }
 
   .genre-list {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Fa scorrere la sfumatura dei filtri (vedi sopra): serve una proprietà registrata */
+@property --filters-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes filters-fade {
+  0%,
+  85% {
+    --filters-fade: 2.5rem;
+  }
+  100% {
+    --filters-fade: 0px;
   }
 }

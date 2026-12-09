@@ -53,6 +53,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
   watchingAnimeCount = 0;
   planToWatchCount = 0;
   inEvidenza: any[] = [];
+  /** Letto dal lettore di schermo dopo "Sposta prima/dopo" */
+  evidenzaAnnouncement = '';
   animePreferiti = 0;
   genreStats: GenreStats | null = null;
   genreStatsState: GenreStatsState = 'loading';
@@ -561,17 +563,51 @@ export class ProfileComponent implements OnInit, OnDestroy {
   }
 
   async drop(event: CdkDragDrop<any[]>): Promise<void> {
-    moveItemInArray(this.inEvidenza, event.previousIndex, event.currentIndex);
+    await this.saveEvidenzaMove(event.previousIndex, event.currentIndex);
+  }
+
+  /**
+   * "Sposta prima/dopo": lo stesso riordino del trascinamento, da tastiera.
+   * Il focus resta sulla card spostata, sul pulsante premuto se si può ancora usare.
+   */
+  async moveEvidenza(from: number, to: number, event?: Event): Promise<void> {
+    // Il pulsante sta dentro la card: il clic non deve aprire la scheda
+    event?.stopPropagation();
+    if (to < 0 || to >= this.inEvidenza.length) return;
+    const anime = this.inEvidenza[from];
+    const direction = to < from ? 'prev' : 'next';
+    const moved = await this.saveEvidenzaMove(from, to);
+
+    const card = document.querySelector(`[data-evidenza-id="${anime.mal_id}"]`);
+    const sameButton = card?.querySelector<HTMLButtonElement>(`[data-move="${direction}"]`);
+    const target =
+      sameButton && !sameButton.disabled
+        ? sameButton
+        : card?.querySelector<HTMLButtonElement>('[data-move]:not(:disabled)');
+    target?.focus();
+
+    this.evidenzaAnnouncement = moved
+      ? `${this.getTitle(anime)} spostato in posizione ${to + 1} di ${this.inEvidenza.length}`
+      : 'Non sono riuscito a salvare il nuovo ordine. Riprova.';
+    this.cdr.detectChanges();
+  }
+
+  /** Sposta, salva l'ordine e, se il server rifiuta, rimette com'era. true se salvato */
+  private async saveEvidenzaMove(from: number, to: number): Promise<boolean> {
+    moveItemInArray(this.inEvidenza, from, to);
+    this.cdr.detectChanges();
 
     try {
       const updatedOrder = this.inEvidenza.map((anime) => anime.animeId);
       await firstValueFrom(this.userAnimeService.updateEvidenzaOrder(updatedOrder));
+      return true;
     } catch (error) {
       console.error("Errore nell'aggiornamento ordine:", error);
-      moveItemInArray(this.inEvidenza, event.currentIndex, event.previousIndex);
+      moveItemInArray(this.inEvidenza, to, from);
+      this.toastService.show('Non sono riuscito a salvare il nuovo ordine. Riprova.', 'error');
+      this.cdr.detectChanges();
+      return false;
     }
-
-    this.cdr.detectChanges();
   }
 
   async refreshProfile(): Promise<void> {

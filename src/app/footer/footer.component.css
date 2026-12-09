@@ -34,11 +34,19 @@
   line-height: 1.6;
 }
 
+/* Ogni link è alto 44px (tap target): la distanza tra le voci la fa l'altezza */
 .footer-section ul {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  margin-top: -0.6rem;
+}
+
+.footer-section ul a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .footer-section a {

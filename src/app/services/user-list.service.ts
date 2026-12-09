@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { distinctUntilChanged } from 'rxjs';
 import { AuthService } from './auth.service';
 
 export type ListStatus = 'watching' | 'completed' | 'plan_to_watch' | 'on_hold' | 'dropped';
@@ -26,7 +27,9 @@ export class UserListService {
     private http: HttpClient,
     authService: AuthService,
   ) {
-    authService.accessoEffettuato$.subscribe((loggedIn) => {
+    // Lo stato di login arriva due volte all'avvio (da localStorage, poi dalla sessione
+    // verificata): senza il filtro /statuses partiva due volte
+    authService.accessoEffettuato$.pipe(distinctUntilChanged()).subscribe((loggedIn) => {
       if (loggedIn) {
         this.load();
       } else {

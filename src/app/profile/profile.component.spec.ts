@@ -355,3 +355,65 @@ describe('ProfileComponent - generi preferiti', () => {
     expect(component.genreStats).toBeNull();
   });
 });
+
+describe('ProfileComponent - riordino delle in evidenza da tastiera', () => {
+  let component: ProfileComponent;
+  let httpMock: HttpTestingController;
+  let toast: Pick<MockedObject<ToastService>, 'show'>;
+
+  const anime = (id: number) => ({ mal_id: id, animeId: id, title: `Anime ${id}` });
+
+  beforeEach(async () => {
+    toast = { show: vi.fn() };
+    await TestBed.configureTestingModule({
+      imports: [ProfileComponent],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withXhr()),
+        provideHttpClientTesting(),
+        { provide: ToastService, useValue: toast },
+      ],
+    }).compileComponents();
+
+    component = TestBed.createComponent(ProfileComponent).componentInstance;
+    httpMock = TestBed.inject(HttpTestingController);
+    component.inEvidenza = [anime(1), anime(2), anime(3)];
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('"Sposta dopo" salva il nuovo ordine e lo annuncia', async () => {
+    const click = new MouseEvent('click', { bubbles: true });
+    const stop = vi.spyOn(click, 'stopPropagation');
+    const done = component.moveEvidenza(0, 1, click);
+
+    // Il clic non deve arrivare alla card (che aprirebbe la scheda)
+    expect(stop).toHaveBeenCalled();
+    const req = httpMock.expectOne('/api/user-anime/evidenza/order');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ animeIds: [2, 1, 3] });
+    req.flush({});
+    await done;
+
+    expect(component.inEvidenza.map((a) => a.mal_id)).toEqual([2, 1, 3]);
+    expect(component.evidenzaAnnouncement).toContain('posizione 2 di 3');
+  });
+
+  it('se il server rifiuta rimette com era e lo dice', async () => {
+    const done = component.moveEvidenza(2, 1);
+    httpMock
+      .expectOne('/api/user-anime/evidenza/order')
+      .flush('no', { status: 500, statusText: 'Server Error' });
+    await done;
+
+    expect(component.inEvidenza.map((a) => a.mal_id)).toEqual([1, 2, 3]);
+    expect(toast.show).toHaveBeenCalledWith(expect.stringContaining('ordine'), 'error');
+  });
+
+  it('oltre i bordi non fa nulla', async () => {
+    await component.moveEvidenza(0, -1);
+    await component.moveEvidenza(2, 3);
+    httpMock.expectNone('/api/user-anime/evidenza/order');
+    expect(component.inEvidenza.map((a) => a.mal_id)).toEqual([1, 2, 3]);
+  });
+});

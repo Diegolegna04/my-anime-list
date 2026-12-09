@@ -297,6 +297,37 @@
   color: var(--text-primary);
 }
 
+/* Sposta prima/dopo: sopra il poster, in alto a destra */
+.evidenza-move {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  gap: 0.4rem;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.evidenza-move .btn-icon {
+  box-shadow: var(--shadow-medium);
+}
+
+.evidenza-move .btn-icon:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Col mouse compaiono al passaggio o col focus; sui touch restano sempre visibili */
+@media (hover: hover) {
+  .evidenza-move {
+    opacity: 0;
+  }
+
+  .anime-card:hover .evidenza-move,
+  .anime-card:focus-within .evidenza-move {
+    opacity: 1;
+  }
+}
+
 .cdk-drag-placeholder {
   opacity: 0.4;
   border: 2px dashed var(--accent-color);

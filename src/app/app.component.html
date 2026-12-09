@@ -1,6 +1,9 @@
 <div class="app-shell">
+  <a class="skip-link" href="#main" (click)="skipToMain($event)">Vai al contenuto</a>
   <app-header></app-header>
   <app-toast></app-toast>
-  <router-outlet></router-outlet>
+  <main id="main" class="app-main" tabindex="-1">
+    <router-outlet></router-outlet>
+  </main>
   <app-footer></app-footer>
 </div>

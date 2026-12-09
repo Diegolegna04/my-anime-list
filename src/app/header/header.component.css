@@ -134,8 +134,8 @@
     box-shadow var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out);
-  /* Il pulsante è un cerchio dentro la pillola, staccato di 4px dal bordo */
-  padding: 4px 4px 4px 0.5rem;
+  /* Il pulsante è un cerchio da 44px (tap target) dentro la pillola, staccato di 2px dal bordo */
+  padding: 2px 2px 2px 0.5rem;
   z-index: 15;
 }
 
@@ -157,6 +157,8 @@
 
 .search-input {
   flex: 1;
+  /* Alto quanto la barra: si tocca in tutta la sua altezza, non solo sul testo */
+  align-self: stretch;
   min-width: 0;
   border: none;
   outline: none;
@@ -178,8 +180,8 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: none;
   border-radius: 50%;
@@ -205,8 +207,8 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   margin-right: 2px;
   padding: 0;
   border: none;
@@ -691,7 +693,9 @@
     left: 1rem;
   }
 
+  /* Il logo resta 40px, il link attorno è alto 44px (tap target) */
   .app-logo {
+    min-height: 44px;
     font-size: 1.4rem;
   }
 
@@ -710,7 +714,7 @@
   }
 
   .mobile-search-bar .search-bar {
-    padding: 3px 3px 3px 0.4rem;
+    padding: 1px 1px 1px 0.4rem;
   }
 
   .mobile-search-bar .search-input {
@@ -719,8 +723,8 @@
 
   .mobile-search-bar .search-btn,
   .mobile-search-bar .search-clear {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
   }
 }
 

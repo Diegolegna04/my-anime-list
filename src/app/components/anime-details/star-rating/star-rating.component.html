@@ -18,7 +18,7 @@
         [attr.aria-label]="getStarTitle(star)"
         [attr.aria-checked]="star <= rating"
         role="radio"
-        [tabindex]="isInteractive ? 0 : -1"
+        [tabindex]="isInteractive && star === tabStop ? 0 : -1"
         (click)="onStarClick(star)"
         (mouseenter)="onStarHover(star)"
         (mouseleave)="onStarLeave()"
