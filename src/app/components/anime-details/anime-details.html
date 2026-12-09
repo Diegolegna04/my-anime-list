@@ -19,7 +19,15 @@
       <p>Caricamento anime...</p>
     </div>
   } @else if (animeDetails) {
-    <div class="anime-detail panel" [animate.enter]="posterPreview ? 'enter-none' : 'enter-rise'">
+    <div
+      class="hype-cover-bg"
+      aria-hidden="true"
+      [style.background-image]="'url(' + animeDetails.images.jpg.large_image_url + ')'"
+    ></div>
+    <div
+      class="anime-detail panel hype-title-in"
+      [animate.enter]="posterPreview ? 'enter-none' : 'enter-rise'"
+    >
       <div class="main-content">
         <h1 class="anime-title" #titleEl>{{ getDisplayedTitle() }}</h1>
 

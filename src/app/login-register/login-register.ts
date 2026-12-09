@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { fadeInNow, growFrom, shake } from '../services/shared/motion';
+import { flipSwap } from '../services/shared/hype/fx';
 
 // Pagine da cui, dopo il login, non ha senso tornare
 const AUTH_PAGES = ['/register-login', '/verify-email', '/forgot-password', '/reset-password'];
@@ -79,16 +80,19 @@ export class LoginRegister implements OnInit, OnDestroy {
   /** La card si allunga o si accorcia fino ai nuovi campi; titolo e icona cambiano in dissolvenza */
   toggleRegister(): void {
     const card = this.card;
-    const from = card?.offsetHeight ?? 0;
-    this.isRegistering = !this.isRegistering;
-    this.showResendVerification = false;
-    this.cdr.detectChanges();
-    growFrom(card, from);
-    fadeInNow(
-      card?.querySelector('.auth-card-icon'),
-      card?.querySelector('.auth-title'),
-      card?.querySelector('.auth-subtitle'),
-    );
+    // Branch animazioni: la card si gira in 3D e cambia faccia mentre è di taglio
+    flipSwap(card, () => {
+      const from = card?.offsetHeight ?? 0;
+      this.isRegistering = !this.isRegistering;
+      this.showResendVerification = false;
+      this.cdr.detectChanges();
+      growFrom(card, from);
+      fadeInNow(
+        card?.querySelector('.auth-card-icon'),
+        card?.querySelector('.auth-title'),
+        card?.querySelector('.auth-subtitle'),
+      );
+    });
   }
 
   togglePasswordVisibility(): void {

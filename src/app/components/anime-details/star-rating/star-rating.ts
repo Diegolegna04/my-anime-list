@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { playMotion } from '../../../services/shared/motion';
+import { burst } from '../../../services/shared/hype/burst';
 
 export type RatingSize = 'small' | 'medium' | 'large';
 export type RatingColor = 'default' | 'gold' | 'red' | 'blue' | 'purple';
@@ -107,6 +108,11 @@ export class StarRating {
         { duration: 300, delay: index * 30 },
       );
     });
+    // Branch animazioni: il voto pieno accende un piccolo scoppio di scintille
+    const lastStar = icons[upTo - 1];
+    if (lastStar && upTo === this.maxRating) {
+      burst(lastStar, { kind: 'sparks', count: 14, spread: 46, delay: upTo * 30 });
+    }
   }
 
   /**

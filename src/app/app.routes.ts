@@ -19,6 +19,7 @@ import {
   restoreCardPosition,
   stopCardAnchor,
 } from './services/shared/poster-transition';
+import { hypePageTransition } from './services/shared/hype/page-fx';
 
 // Solo la home è nel bundle iniziale: le altre pagine sono chunk separati,
 // scaricati in background subito dopo l'avvio (PreloadAllModules).
@@ -134,6 +135,8 @@ function onViewTransitionCreated({ transition, from, to }: ViewTransitionInfo): 
   if (fromPath === toPath) {
     transition.skipTransition();
   } else {
+    // Branch animazioni: tendina diagonale tra le pagine
+    hypePageTransition(transition);
     // Card cliccata: il poster atterra sulla scheda anche se questa è già pronta
     landPosterFlight(transition, animeIdOf(toPath));
     // Lasciando una scheda il poster torna nella sua card, se la pagina nuova la mostra

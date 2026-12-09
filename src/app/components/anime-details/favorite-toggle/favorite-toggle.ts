@@ -10,6 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { playMotion } from '../../../services/shared/motion';
+import { burst } from '../../../services/shared/hype/burst';
 
 @Component({
   selector: 'app-favorite-toggle',
@@ -65,5 +66,13 @@ export class FavoriteToggle implements OnChanges {
       ],
       { duration: 450 },
     );
+    // Branch animazioni: qualche cuoricino esce dal pulsante e svanisce
+    burst(this.heart?.nativeElement, {
+      kind: 'hearts',
+      count: 9,
+      spread: 42,
+      angle: -90,
+      arc: 160,
+    });
   }
 }

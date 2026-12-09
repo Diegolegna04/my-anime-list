@@ -13,9 +13,11 @@
     app-random-anime,
     app-genres-home {
       display: block;
-      animation: rise-in linear both;
+      /* Branch animazioni: entrano con una leggera inclinazione 3D (hype-rise-3d in hype.css) */
+      animation: hype-rise-3d linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 180px;
+      animation-range: entry 0% cover 40%;
+      transform-origin: center top;
     }
   }
 }

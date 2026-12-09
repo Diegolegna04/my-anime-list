@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { circleThemeSwap } from './shared/hype/page-fx';
 
 export type Theme = 'light' | 'dark';
 
@@ -43,7 +44,8 @@ export class ThemeService {
   toggleTheme(): void {
     const currentTheme = this.getCurrentTheme();
     const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-    this.setTheme(newTheme);
+    // Branch animazioni: il nuovo tema si allarga a cerchio dal pulsante
+    circleThemeSwap(() => this.setTheme(newTheme));
   }
 
   private readSavedTheme(): Theme {

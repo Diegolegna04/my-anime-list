@@ -11,6 +11,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { playMotion } from '../../../services/shared/motion';
+import { ringPulse } from '../../../services/shared/hype/fx';
 
 export type AnimeState =
   'non visto' | 'in visione' | 'completato' | 'da vedere' | 'droppato' | 'in pausa';
@@ -122,13 +123,16 @@ export class AnimeStateManager implements OnChanges {
     if (!change || change.firstChange || !this.popOnNextState) return;
     this.popOnNextState = false;
     // Il pulsante attivo esiste solo dopo il render
-    requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      const active = this.host.nativeElement.querySelector('button[aria-pressed="true"]');
       playMotion(
-        this.host.nativeElement.querySelector('button[aria-pressed="true"]'),
+        active,
         [{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }],
         { duration: 300 },
-      ),
-    );
+      );
+      // Branch animazioni: un anello si allarga dal pulsante appena scelto
+      ringPulse(active);
+    });
   }
 
   onStateClick(state: AnimeState): void {
