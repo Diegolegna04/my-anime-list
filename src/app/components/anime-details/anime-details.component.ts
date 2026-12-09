@@ -4,6 +4,8 @@ import {
   OnDestroy,
   ChangeDetectorRef,
   ChangeDetectionStrategy,
+  ElementRef,
+  ViewChild,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -12,6 +14,7 @@ import { Subject, takeUntil, finalize } from 'rxjs';
 import { AnimeService } from '../../services/anime.service';
 import { withCleanSynopsis } from '../../services/anime-utils';
 import { takePendingPoster } from '../../services/shared/poster-transition';
+import { playMotion } from '../../services/shared/motion';
 import { UserAnime, UserAnimeService } from '../../services/userAnimeService.service';
 import { AnimeInfoCardComponent } from './anime-info-card/anime-info-card.component';
 import {
@@ -76,6 +79,9 @@ export class AnimeDetailsComponent implements OnInit, OnDestroy {
   posterPreview: string | null = null;
   /** Su telefono la sinossi parte chiusa a 6 righe */
   synopsisExpanded = false;
+
+  @ViewChild('titleEl') private titleEl?: ElementRef<HTMLElement>;
+  @ViewChild('synopsisEl') private synopsisEl?: ElementRef<HTMLElement>;
   private destroy$ = new Subject<void>();
   /** Emette a ogni cambio di id e alla distruzione: annulla le richieste dell'anime precedente */
   private reload$ = new Subject<void>();
@@ -288,6 +294,47 @@ export class AnimeDetailsComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * La sinossi si allunga o si accorcia fino alla nuova altezza invece di
+   * scattare. In chiusura il testo resta intero finché l'altezza non è scesa,
+   * poi arriva il troncamento con i puntini.
+   */
+  toggleSynopsis(el: HTMLElement): void {
+    const from = el.offsetHeight;
+    const resize = (to: number, done: () => void) => {
+      const animation = playMotion(el, [{ height: `${from}px` }, { height: `${to}px` }], {
+        duration: 300,
+      });
+      if (!animation) return done();
+      el.style.overflow = 'hidden';
+      const finish = () => {
+        el.style.overflow = '';
+        done();
+      };
+      animation.finished.then(finish, finish);
+    };
+
+    if (!this.synopsisExpanded) {
+      this.synopsisExpanded = true;
+      this.cdr.detectChanges();
+      resize(el.offsetHeight, () => undefined);
+      return;
+    }
+
+    el.classList.add('collapsed');
+    const to = el.offsetHeight;
+    el.classList.remove('collapsed');
+    resize(to, () => {
+      this.synopsisExpanded = false;
+      this.cdr.detectChanges();
+    });
+  }
+
+  /** Il testo tradotto entra in dissolvenza al posto dell'originale */
+  private fadeInText(el: ElementRef<HTMLElement> | undefined): void {
+    playMotion(el?.nativeElement, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+  }
+
   onTranslateRequested(): void {
     if (this.isTranslating || !this.animeDetails) return;
     this.isTranslating = true;
@@ -343,11 +390,13 @@ export class AnimeDetailsComponent implements OnInit, OnDestroy {
 
     translate(this.animeDetails.title, (translatedTitle) => {
       this.animeDetails.title = translatedTitle;
+      this.fadeInText(this.titleEl);
       checkComplete();
     });
 
     translate(this.animeDetails.synopsis, (translatedSynopsis) => {
       this.animeDetails.synopsis = translatedSynopsis;
+      this.fadeInText(this.synopsisEl);
       checkComplete();
     });
   }

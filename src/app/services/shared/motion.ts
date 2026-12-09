@@ -21,9 +21,9 @@ export function playMotion(
   el: Element | null | undefined,
   keyframes: Keyframe[],
   options: KeyframeAnimationOptions,
-): void {
-  if (!el || typeof el.animate !== 'function' || prefersReducedMotion()) return;
-  el.animate(keyframes, { easing: EASE_OUT, ...options });
+): Animation | null {
+  if (!el || typeof el.animate !== 'function' || prefersReducedMotion()) return null;
+  return el.animate(keyframes, { easing: EASE_OUT, ...options });
 }
 
 /**

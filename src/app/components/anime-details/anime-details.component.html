@@ -19,9 +19,9 @@
       <p>Caricamento anime...</p>
     </div>
   } @else if (animeDetails) {
-    <div class="anime-detail panel">
+    <div class="anime-detail panel" [animate.enter]="posterPreview ? 'enter-none' : 'enter-rise'">
       <div class="main-content">
-        <h1 class="anime-title">{{ getDisplayedTitle() }}</h1>
+        <h1 class="anime-title" #titleEl>{{ getDisplayedTitle() }}</h1>
 
         <div class="anime-info">
           <img
@@ -48,6 +48,7 @@
               {{ isTranslating ? 'Traduzione in corso...' : 'Traduci in italiano' }}
             </button>
             <p
+              #synopsisEl
               class="synopsis"
               id="anime-synopsis"
               [class.collapsed]="isSynopsisLong && !synopsisExpanded"
@@ -60,7 +61,7 @@
                 class="link synopsis-toggle"
                 aria-controls="anime-synopsis"
                 [attr.aria-expanded]="synopsisExpanded"
-                (click)="synopsisExpanded = !synopsisExpanded"
+                (click)="toggleSynopsis(synopsisEl)"
               >
                 {{ synopsisExpanded ? 'Mostra meno' : 'Leggi tutto' }}
               </button>
@@ -89,6 +90,7 @@
           <!-- Episodes Tracker (solo se "in visione") -->
           @if (showEpisodesTracker) {
             <app-episodes-tracker
+              animate.enter="enter-rise"
               [currentEpisodes]="episodiVisti"
               [totalEpisodes]="animeDetails.episodes"
               [saveStatus]="episodesSaveStatus"
@@ -99,7 +101,7 @@
 
           <!-- Rating Section (solo se completato) -->
           @if (showRating) {
-            <div class="voto-section">
+            <div class="voto-section" animate.enter="enter-rise">
               <h3 class="block-title">
                 <i class="fas fa-star" aria-hidden="true"></i>
                 Il tuo voto:
@@ -117,6 +119,7 @@
           <!-- Favorite Toggle (se voto >= 8) -->
           @if (showFavoriteToggle) {
             <app-favorite-toggle
+              animate.enter="enter-rise"
               [isFavorite]="preferito"
               [canFavorite]="canFavorite"
               (favoriteToggled)="onFavoriteToggled()"
@@ -126,7 +129,7 @@
 
           <!-- In Evidenza (se visto o episodi >= 5) -->
           @if (showInEvidenza) {
-            <div class="evidenza-section">
+            <div class="evidenza-section" animate.enter="enter-rise">
               <label>
                 <input
                   type="checkbox"
