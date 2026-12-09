@@ -9,11 +9,13 @@ import { PosterTransitionDirective } from '../../services/shared/poster-transiti
 import { animateLayout } from '../../services/shared/motion';
 import { ToastService } from '../../services/toast.service';
 
+import { AnimeGridSkeletonComponent } from '../../services/shared/anime-grid-skeleton.component';
+
 @Component({
   selector: 'app-favorite-anime',
   templateUrl: './favorite-anime.component.html',
   standalone: true,
-  imports: [TitleLanguageToggleComponent, PosterTransitionDirective],
+  imports: [TitleLanguageToggleComponent, PosterTransitionDirective, AnimeGridSkeletonComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./favorite-anime.component.css'],
 })

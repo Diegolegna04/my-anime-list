@@ -39,9 +39,10 @@
         </div>
       } @else {
         <div class="recommended-list">
-          @for (anime of displayedAnime; track anime.mal_id) {
+          @for (anime of displayedAnime; track anime.mal_id; let i = $index) {
             <a
               class="recommended-card"
+              [style.--i]="i - firstNew"
               [routerLink]="'/anime/' + anime.mal_id"
               [appPosterTransition]="anime.mal_id"
             >

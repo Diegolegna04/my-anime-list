@@ -77,10 +77,9 @@ export class FriendsPanelComponent implements OnInit {
           this.cdr.markForCheck();
           return;
         }
-        const o = this.overview;
-        const count =
-          o.friends.length + o.incoming.length + o.outgoing.length +
-          overview.friends.length + overview.incoming.length + overview.outgoing.length;
+        const size = (o: FriendsOverview) =>
+          o.friends.length + o.incoming.length + o.outgoing.length;
+        const count = Math.max(size(this.overview), size(overview));
         animateLayout(
           this.host.nativeElement,
           () => {

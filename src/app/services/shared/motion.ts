@@ -145,7 +145,7 @@ export function fadeInNow(...els: (Element | null | undefined)[]): void {
 }
 
 /** Oltre questo numero di elementi il riordino animato costerebbe troppo: si cambia e basta */
-const LAYOUT_MAX_ITEMS = 80;
+const LAYOUT_MAX_ITEMS = 100;
 
 /**
  * Cambio di layout animato (rimozione, filtro, riordino) con una View Transition
@@ -153,6 +153,7 @@ const LAYOUT_MAX_ITEMS = 80;
  * (`view-transition-name: match-element`, styles.css): gli elementi che restano
  * scivolano al nuovo posto, quelli tolti sfumano, quelli nuovi compaiono.
  * `update` deve aggiornare il DOM in modo sincrono (es. `cdr.detectChanges()`).
+ * `itemCount`: quanti elementi avrà la lista più lunga tra prima e dopo.
  * Senza supporto, con reduced-motion o con troppi elementi il cambio è immediato.
  */
 export function animateLayout(

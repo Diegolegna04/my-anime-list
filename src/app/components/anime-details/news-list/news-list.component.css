@@ -42,10 +42,12 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  animation: rise-in var(--dur) var(--ease-out);
 }
 
+/* Le news entrano a cascata: all'apertura e a ogni "Carica altre" */
 .news-card {
+  animation: rise-in var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * var(--stagger));
   padding: 1rem 1.2rem;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);

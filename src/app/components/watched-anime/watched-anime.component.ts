@@ -23,12 +23,15 @@ const STATE_LABELS: Record<string, string> = {
   dropped: 'droppato',
 };
 
+import { AnimeGridSkeletonComponent } from '../../services/shared/anime-grid-skeleton.component';
+
 @Component({
   selector: 'app-watched-anime',
   templateUrl: './watched-anime.component.html',
   standalone: true,
   imports: [
     TitleLanguageToggleComponent,
+    AnimeGridSkeletonComponent,
     RouterLink,
     CommonModule,
     GenreStatsComponent,
@@ -244,7 +247,7 @@ export class WatchedAnimeComponent implements OnInit {
   /** Le card che restano scivolano al nuovo posto, le altre sfumano (animateLayout) */
   setFilter(filter: string): void {
     if (filter === this.filter) return;
-    const itemCount = this.filteredAnime.length + this.matching(filter).length;
+    const itemCount = Math.max(this.filteredAnime.length, this.matching(filter).length);
     animateLayout(
       this.host.nativeElement,
       () => {

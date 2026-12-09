@@ -7,10 +7,9 @@
 
   <section class="panel">
     @if (isLoading) {
-      <div class="loading-state" role="status">
-        <span class="spinner" aria-hidden="true"></span>
-        <p>Caricamento dei tuoi anime preferiti...</p>
-      </div>
+      <app-anime-grid-skeleton
+        label="Caricamento dei tuoi anime preferiti..."
+      ></app-anime-grid-skeleton>
     }
 
     @if (!isLoading && pendingDetails > 0) {

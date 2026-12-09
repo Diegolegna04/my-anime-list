@@ -16,12 +16,15 @@ import { TitleLanguageToggleComponent } from '../../services/shared/title-langua
 import { AnimeCardComponent } from '../../services/shared/anime-card.component';
 import { SegmentedIndicatorDirective } from '../../services/shared/motion';
 
+import { AnimeGridSkeletonComponent } from '../../services/shared/anime-grid-skeleton.component';
+
 @Component({
   selector: 'app-seasonal-anime',
   standalone: true,
   imports: [
     TitleLanguageToggleComponent,
     AnimeCardComponent,
+    AnimeGridSkeletonComponent,
     RouterLink,
     SegmentedIndicatorDirective,
   ],

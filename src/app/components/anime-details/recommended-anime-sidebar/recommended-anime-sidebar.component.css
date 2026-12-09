@@ -48,7 +48,10 @@
   gap: 1rem;
 }
 
+/* I consigli entrano a cascata: al caricamento e a ogni "Carica altri" */
 .recommended-card {
+  animation: rise-in var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * var(--stagger));
   display: flex;
   align-items: center;
   gap: 1rem;
