@@ -222,7 +222,11 @@
             </div>
           </form>
 
-          <section class="danger-zone" aria-labelledby="danger-zone-title" animate.enter="enter-fade">
+          <section
+            class="danger-zone"
+            aria-labelledby="danger-zone-title"
+            animate.enter="enter-fade"
+          >
             <h4 class="danger-zone-title" id="danger-zone-title">Elimina account</h4>
             @if (!showDeleteAccount) {
               <p class="field-hint">Cancella per sempre il profilo, la tua lista e le amicizie.</p>
@@ -236,7 +240,11 @@
                 Elimina account
               </button>
             } @else {
-              <form class="danger-zone-form" animate.enter="enter-rise" (ngSubmit)="deleteAccount()">
+              <form
+                class="danger-zone-form"
+                animate.enter="enter-rise"
+                (ngSubmit)="deleteAccount()"
+              >
                 <p class="alert alert-error danger-zone-warning">
                   <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
                   Verranno cancellati profilo, lista, preferiti e amicizie. Non si può annullare.

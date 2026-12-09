@@ -25,7 +25,9 @@ export class HeroSectionComponent {
 
   /** Porta alla classifica, la prima sezione sotto il banner */
   onTopAnimeClick(): void {
-    document.getElementById('top-anime')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+    document
+      .getElementById('top-anime')
+      ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     this.topAnimeClick.emit();
   }
 }

@@ -140,7 +140,9 @@
 
       @if (isLoading) {
         <app-anime-grid-skeleton
-          [label]="isFriendView ? 'Caricamento della sua lista...' : 'Caricamento dei tuoi anime...'"
+          [label]="
+            isFriendView ? 'Caricamento della sua lista...' : 'Caricamento dei tuoi anime...'
+          "
         ></app-anime-grid-skeleton>
       }
 
