@@ -27,4 +27,14 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     this.autoHideScrollbar.init();
   }
+
+  /**
+   * Skip link: porta focus e scorrimento al contenuto. Un href="#main" da solo
+   * con <base href="/"> porterebbe a "/#main", cioè alla home.
+   */
+  skipToMain(event: Event): void {
+    event.preventDefault();
+    // Il Tab successivo parte dal primo elemento del contenuto, dopo l'header
+    document.getElementById('main')?.focus();
+  }
 }

@@ -55,6 +55,16 @@
   cursor: pointer;
 }
 
+/* Stelle da votare: area di tocco di 44px (PRODUCT.md), l'icona resta com'è */
+.star-rating:not(.readonly) {
+  gap: 0;
+}
+
+.star-rating:not(.readonly) .rating-star {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 .rating-star.readonly {
   cursor: default;
 }
@@ -216,6 +226,12 @@
 @media (max-width: 480px) {
   .star-rating {
     padding: 0.35rem 0.5rem;
+  }
+
+  /* 10 stelle da 44px non stanno in una riga: due file da 5 */
+  .star-rating:not(.readonly) {
+    display: grid;
+    grid-template-columns: repeat(5, 44px);
   }
 
   .size-small .star-icon {

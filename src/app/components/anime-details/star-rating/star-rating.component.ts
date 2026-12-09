@@ -231,6 +231,20 @@ export class StarRatingComponent {
   /**
    * Gestisce la navigazione da tastiera
    */
+  /**
+   * Una sola stella nel giro del Tab (la votata, o la prima): le altre si
+   * raggiungono con le frecce, come in ogni gruppo di radio.
+   */
+  get tabStop(): number {
+    return this.rating > 0 ? Math.min(Math.ceil(this.rating), this.maxRating) : 1;
+  }
+
+  /** Dopo una freccia il focus segue la stella scelta */
+  private focusStar(event: KeyboardEvent, starNumber: number): void {
+    const group = (event.currentTarget as HTMLElement | null)?.parentElement;
+    group?.querySelectorAll<HTMLElement>('button')[starNumber - 1]?.focus();
+  }
+
   onKeyDown(event: KeyboardEvent, starNumber: number): void {
     if (this.readonly || this.disabled) {
       return;
@@ -247,6 +261,7 @@ export class StarRatingComponent {
         event.preventDefault();
         if (starNumber < this.maxRating) {
           this.onStarClick(starNumber + 1);
+          this.focusStar(event, starNumber + 1);
         }
         break;
       case 'ArrowLeft':
@@ -254,15 +269,18 @@ export class StarRatingComponent {
         event.preventDefault();
         if (starNumber > 1) {
           this.onStarClick(starNumber - 1);
+          this.focusStar(event, starNumber - 1);
         }
         break;
       case 'Home':
         event.preventDefault();
         this.onStarClick(1);
+        this.focusStar(event, 1);
         break;
       case 'End':
         event.preventDefault();
         this.onStarClick(this.maxRating);
+        this.focusStar(event, this.maxRating);
         break;
       case 'Delete':
       case 'Backspace':

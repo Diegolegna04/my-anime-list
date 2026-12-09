@@ -394,6 +394,7 @@
         </div>
       </div>
 
+      <p class="visually-hidden" role="status">{{ evidenzaAnnouncement }}</p>
       @if (inEvidenza.length > 0) {
         <div
           class="anime-grid anime-container"
@@ -408,6 +409,7 @@
               cdkDrag
               role="link"
               tabindex="0"
+              [attr.data-evidenza-id]="anime.mal_id"
               [appPosterTransition]="anime.mal_id"
               (click)="goToDetails(anime.mal_id)"
               (keydown.enter)="goToDetails(anime.mal_id)"
@@ -419,6 +421,35 @@
                 loading="lazy"
                 decoding="async"
               />
+              <!-- Alternativa al trascinamento, per tastiera e lettori di schermo (WCAG 2.1.1) -->
+              @if (inEvidenza.length > 1) {
+                <div class="evidenza-move">
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    data-move="prev"
+                    [disabled]="i === 0"
+                    [attr.aria-label]="'Sposta prima: ' + getTitle(anime)"
+                    title="Sposta prima"
+                    (click)="moveEvidenza(i, i - 1, $event)"
+                    (keydown.enter)="$event.stopPropagation()"
+                  >
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    data-move="next"
+                    [disabled]="i === inEvidenza.length - 1"
+                    [attr.aria-label]="'Sposta dopo: ' + getTitle(anime)"
+                    title="Sposta dopo"
+                    (click)="moveEvidenza(i, i + 1, $event)"
+                    (keydown.enter)="$event.stopPropagation()"
+                  >
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                  </button>
+                </div>
+              }
               <h3 class="anime-title">{{ getTitle(anime) }}</h3>
             </div>
           }

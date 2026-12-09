@@ -207,6 +207,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
       event.preventDefault();
       this.openSuggestion(this.suggestions[this.activeIndex]);
     } else if (event.key === 'Escape') {
+      // Esc chiude solo la tendina: senza preventDefault il campo type="search"
+      // cancellerebbe anche il testo scritto
+      event.preventDefault();
       this.closeSuggestions();
     }
   }

@@ -23,7 +23,8 @@
       <button
         type="button"
         [class]="getButtonClass(option.value)"
-        [disabled]="isDisabled(option.value)"
+        [disabled]="isUnavailable()"
+        [attr.aria-disabled]="isActive(option.value) ? 'true' : null"
         [attr.aria-label]="option.label"
         [attr.aria-pressed]="isActive(option.value)"
         [title]="getTooltip(option.value)"

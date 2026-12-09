@@ -24,6 +24,7 @@ Token e classi stanno in `src/styles.css`. I componenti li usano e non ridefinis
    - `--success-color`, `--warning-color`, `--error-color`, `--info-color`, ciascuno con il suo `*-bg`;
    - per la lista anime `--status-watching / completed / plan / on-hold / dropped`.
    - Hanno varianti per il tema scuro già incluse. **Mai** pastelli fissi come `#E3F2FD` o `#FFF3E0`.
+   - Nel tema chiaro sono toni scuri (es. `--info-color #1558b0`, `--success-color #137333`) perché un `.badge` mette il testo sopra un fondo al 14% dello stesso colore: con i toni chiari di prima scendeva a ~3.5:1. Un tono nuovo va controllato su bianco e su `--bg-secondary` (≥ 4.5:1).
 5. **Icone: solo Font Awesome** (`<i class="fas fa-…" aria-hidden="true">`).
    - Mai emoji come icone (📺🎬🌟✅…).
    - La versione caricata è la 6.0.0-beta3: usa nomi compatibili con v5/v6, come `fa-tv`, `fa-film`, `fa-star`, `fa-check-circle`, `fa-eye`, `fa-play-circle`, `fa-pause-circle`, `fa-times-circle`, `fa-bookmark`, `fa-heart`.
@@ -56,7 +57,12 @@ Token e classi stanno in `src/styles.css`. I componenti li usano e non ridefinis
      - stati vuoti, di errore e di esito (`.state`) ed errori dei form entrano da soli.
 8. **Un solo spinner** (`.spinner`, `.spinner-sm` nei pulsanti) e **una sola `@keyframes spin`**, quella globale. Non ridefinirla nei componenti.
 9. **Focus da tastiera:** l'anello globale `:focus-visible` c'è già. Non va rimosso con `outline: none` a meno di sostituirlo con un'alternativa visibile, per esempio bordo accento più `box-shadow: 0 0 0 3px var(--accent-ring)`.
-10. **Tema scuro:** tutto deve funzionare con `.dark-theme` sull'`<html>` usando solo i token. Nei componenti non servono regole `:host-context(.dark-theme)`, salvo casi davvero eccezionali.
+10. **Tap target di almeno 44×44 px** (PRODUCT.md).
+    - `.btn-sm`, `.btn-icon`, i pulsanti di `.segmented`, `a.chip`, `.page-hero-back` e `button.link` hanno già un `::after` invisibile e centrato che allarga l'area di tocco a 44px senza cambiarne il disegno: non usare `::after` su questi elementi.
+    - Per un controllo nuovo più piccolo di 44px usa una di queste classi, oppure `min-height: 44px` (link di testo in colonna, etichette delle caselle).
+    - Le stelle del voto sono celle da 44px; sotto i 480px vanno su due file da 5.
+11. **Saltare l'header:** il primo Tab mostra "Vai al contenuto" (`.skip-link`), che porta il focus su `<main id="main">` in `app.component.html`. Le pagine stanno dentro `<main>`: non aggiungerne un altro nei componenti.
+12. **Tema scuro:** tutto deve funzionare con `.dark-theme` sull'`<html>` usando solo i token. Nei componenti non servono regole `:host-context(.dark-theme)`, salvo casi davvero eccezionali.
 
 ## Struttura di una pagina interna
 
@@ -92,7 +98,7 @@ Token e classi stanno in `src/styles.css`. I componenti li usano e non ridefinis
 | `.btn .btn-ghost` | Azione di contorno, solo testo viola. |
 | `.btn .btn-danger` | Azione distruttiva (logout, rimuovi). |
 | `.btn .btn-light` / `.btn .btn-glass` | Pulsanti sopra i banner viola. |
-| `.btn-icon` | Pulsante tondo 38px con sola icona. Attivo: `.active` o `aria-pressed="true"`. |
+| `.btn-icon` | Pulsante tondo 38px (area di tocco 44px) con sola icona. Attivo: `.active` o `aria-pressed="true"`. |
 | `.segmented` | Opzioni esclusive, come griglia/lista, filtri, ordinamento, stato. Pulsanti figli con `.active` o `aria-pressed`. |
 | `.field` `.field-label` `.input` `.select` `.input-icon` `.field-error` `.field-hint` | Form. |
 | `.input-action` | Pulsante dentro `.input-icon`, a destra, per esempio mostra/nascondi password. |

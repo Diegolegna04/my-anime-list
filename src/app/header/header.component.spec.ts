@@ -179,9 +179,12 @@ describe('HeaderComponent', () => {
       expect(router.navigate).not.toHaveBeenCalled();
     });
 
-    it('Esc chiude l’anteprima', () => {
-      header.onSearchKeydown(key('Escape'));
+    it('Esc chiude l’anteprima senza cancellare il testo', () => {
+      const esc = key('Escape');
+      header.onSearchKeydown(esc);
       expect(header.suggestOpen).toBe(false);
+      // type="search" svuoterebbe il campo se Esc non venisse fermato
+      expect(esc.defaultPrevented).toBe(true);
     });
   });
 
