@@ -29,8 +29,8 @@
 
     @if (isExpanded) {
       <div class="news-list">
-        @for (item of displayedNews; track item.mal_id) {
-          <article class="news-card">
+        @for (item of displayedNews; track item.mal_id; let i = $index) {
+          <article class="news-card" [style.--i]="i - firstNew">
             <h3>
               <a [href]="item.url" target="_blank" rel="noopener noreferrer">
                 {{ item.title }}

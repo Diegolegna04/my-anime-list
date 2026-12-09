@@ -1,10 +1,24 @@
-import { AfterViewInit, Directive, ElementRef, OnDestroy, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  Directive,
+  ElementRef,
+  Input,
+  NgZone,
+  OnChanges,
+  OnDestroy,
+  inject,
+} from '@angular/core';
 
 /** Stessa curva di --ease-out in styles.css */
 export const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 export function prefersReducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Scorrimento via JS: liscio, ma secco con reduced-motion (la regola CSS non lo copre) */
+export function scrollBehavior(): ScrollBehavior {
+  return prefersReducedMotion() ? 'auto' : 'smooth';
 }
 
 /**
@@ -16,9 +30,9 @@ export function playMotion(
   el: Element | null | undefined,
   keyframes: Keyframe[],
   options: KeyframeAnimationOptions,
-): void {
-  if (!el || typeof el.animate !== 'function' || prefersReducedMotion()) return;
-  el.animate(keyframes, { easing: EASE_OUT, ...options });
+): Animation | null {
+  if (!el || typeof el.animate !== 'function' || prefersReducedMotion()) return null;
+  return el.animate(keyframes, { easing: EASE_OUT, ...options });
 }
 
 /**
@@ -89,5 +103,134 @@ export class SegmentedIndicatorDirective implements AfterViewInit, OnDestroy {
     indicator.style.width = `${active.offsetWidth}px`;
     indicator.style.height = `${active.offsetHeight}px`;
     indicator.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+  }
+}
+
+/**
+ * Porta `el` dall'altezza `from` a quella che ha adesso, dopo che il suo
+ * contenuto è cambiato (form che si allunga, pannello che cambia vista).
+ */
+export function growFrom(el: HTMLElement | null | undefined, from: number): void {
+  if (!el) return;
+  const to = el.offsetHeight;
+  if (Math.abs(to - from) < 2) return;
+  playMotion(
+    el,
+    [
+      { height: `${from}px`, overflow: 'hidden' },
+      { height: `${to}px`, overflow: 'hidden' },
+    ],
+    { duration: 300 },
+  );
+}
+
+/** Scossa breve e una sola volta su un form rifiutato */
+export function shake(el: Element | null | undefined): void {
+  playMotion(
+    el,
+    [
+      { transform: 'translateX(0)' },
+      { transform: 'translateX(-4px)' },
+      { transform: 'translateX(4px)' },
+      { transform: 'translateX(-3px)' },
+      { transform: 'translateX(0)' },
+    ],
+    { duration: 300, easing: 'ease-in-out' },
+  );
+}
+
+/** Dissolvenza in entrata di un testo appena cambiato */
+export function fadeInNow(...els: (Element | null | undefined)[]): void {
+  for (const el of els) playMotion(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+}
+
+/** Oltre questo numero di elementi il riordino animato costerebbe troppo: si cambia e basta */
+const LAYOUT_MAX_ITEMS = 100;
+
+/**
+ * Cambio di layout animato (rimozione, filtro, riordino) con una View Transition
+ * locale. Dentro `scope` ogni `.vt-item` riceve un nome proprio
+ * (`view-transition-name: match-element`, styles.css): gli elementi che restano
+ * scivolano al nuovo posto, quelli tolti sfumano, quelli nuovi compaiono.
+ * `update` deve aggiornare il DOM in modo sincrono (es. `cdr.detectChanges()`).
+ * `itemCount`: quanti elementi avrà la lista più lunga tra prima e dopo.
+ * Senza supporto, con reduced-motion o con troppi elementi il cambio è immediato.
+ */
+export function animateLayout(
+  scope: HTMLElement | null | undefined,
+  update: () => void,
+  itemCount = 0,
+): void {
+  const doc = scope?.ownerDocument;
+  if (
+    !scope ||
+    !doc ||
+    typeof doc.startViewTransition !== 'function' ||
+    typeof CSS === 'undefined' ||
+    !CSS.supports('view-transition-name', 'match-element') ||
+    prefersReducedMotion() ||
+    itemCount > LAYOUT_MAX_ITEMS ||
+    scope.querySelectorAll('.vt-item').length > LAYOUT_MAX_ITEMS
+  ) {
+    update();
+    return;
+  }
+
+  const root = doc.documentElement;
+  root.classList.add('vt-layout');
+  scope.classList.add('vt-layout-scope');
+  const cleanup = () => {
+    root.classList.remove('vt-layout');
+    scope.classList.remove('vt-layout-scope');
+  };
+  const transition = doc.startViewTransition(update);
+  // Una navigazione del router può interrompere la transizione: niente errori in console
+  transition.ready.catch(() => undefined);
+  transition.finished.then(cleanup, cleanup);
+}
+
+/**
+ * Numero che conta fino al valore nuovo invece di scattare (statistiche del
+ * profilo). Scrive da sé il testo dell'elemento: non serve interpolarlo.
+ * Con reduced-motion il valore arriva subito.
+ */
+@Directive({ selector: '[appCountUp]', standalone: true })
+export class CountUpDirective implements OnChanges, OnDestroy {
+  @Input({ required: true }) appCountUp = 0;
+
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly zone = inject(NgZone);
+  private shown = 0;
+  private frame = 0;
+
+  ngOnChanges(): void {
+    const target = Number(this.appCountUp) || 0;
+    const from = this.shown;
+    cancelAnimationFrame(this.frame);
+    if (from === target || prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
+      this.render(target);
+      return;
+    }
+    const duration = 600;
+    const start = performance.now();
+    // Un frame per volta fuori da Angular: il conteggio non rilancia il change detection
+    this.zone.runOutsideAngular(() => {
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 4);
+        this.render(Math.round(from + (target - from) * eased));
+        if (t < 1) this.frame = requestAnimationFrame(step);
+      };
+      this.frame = requestAnimationFrame(step);
+    });
+  }
+
+  ngOnDestroy(): void {
+    cancelAnimationFrame(this.frame);
+  }
+
+  private render(value: number): void {
+    this.shown = value;
+    this.el.nativeElement.textContent = String(value);
   }
 }

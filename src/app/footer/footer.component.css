@@ -10,7 +10,7 @@
   background-color: var(--bg-secondary);
   border-top: 1px solid var(--border-color);
   color: var(--text-secondary);
-  transition: background-color 0.3s ease;
+  transition: background-color var(--dur) var(--ease-out);
 }
 
 /* Stessa larghezza del contenuto delle pagine (.page) */

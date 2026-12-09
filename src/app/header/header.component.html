@@ -244,6 +244,7 @@
 <ng-template #suggestTpl let-listId>
   @if (suggestOpen) {
     <app-search-suggest
+      animate.leave="leave-fade"
       [listId]="listId"
       [suggestions]="suggestions"
       [loading]="suggestLoading"

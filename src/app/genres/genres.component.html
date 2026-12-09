@@ -38,7 +38,7 @@
           type="button"
           [class.active]="activeCategory() === 'all'"
           [attr.aria-pressed]="activeCategory() === 'all'"
-          (click)="activeCategory.set('all')"
+          (click)="setCategory('all')"
         >
           Tutti
           @if (status() === 'ready') {
@@ -51,7 +51,7 @@
             [class.active]="activeCategory() === category.id"
             [class.empty]="status() === 'ready' && countByCategory()[category.id] === 0"
             [attr.aria-pressed]="activeCategory() === category.id"
-            (click)="activeCategory.set(category.id)"
+            (click)="setCategory(category.id)"
           >
             {{ category.label }}
             @if (status() === 'ready') {
@@ -66,7 +66,7 @@
           type="button"
           [class.active]="sortOrder() === 'name'"
           [attr.aria-pressed]="sortOrder() === 'name'"
-          (click)="sortOrder.set('name')"
+          (click)="setSort('name')"
         >
           A–Z
         </button>
@@ -74,7 +74,7 @@
           type="button"
           [class.active]="sortOrder() === 'count'"
           [attr.aria-pressed]="sortOrder() === 'count'"
-          (click)="sortOrder.set('count')"
+          (click)="setSort('count')"
         >
           Più anime
         </button>
@@ -123,7 +123,10 @@
 
     @case ('ready') {
       @for (section of sections(); track section.id) {
-        <section class="panel genre-section" [attr.aria-labelledby]="'section-' + section.id">
+        <section
+          class="panel genre-section vt-item"
+          [attr.aria-labelledby]="'section-' + section.id"
+        >
           <div class="section-header">
             <div>
               <h2 class="section-title" [id]="'section-' + section.id">
@@ -138,8 +141,8 @@
           </div>
 
           <ul class="genre-list" [attr.data-category]="section.id">
-            @for (genre of section.items; track genre.id) {
-              <li>
+            @for (genre of section.items; track genre.id; let i = $index) {
+              <li class="vt-item" [style.--i]="i">
                 <a
                   class="genre-card"
                   [routerLink]="['/genres/anime-by-genre', genre.id]"
@@ -172,7 +175,7 @@
               <p class="state-text">
                 “{{ query() }}” compare in {{ matchingCount() }} voci di altre categorie.
               </p>
-              <button type="button" class="btn btn-primary" (click)="activeCategory.set('all')">
+              <button type="button" class="btn btn-primary" (click)="setCategory('all')">
                 Mostra tutte le categorie
               </button>
             } @else {

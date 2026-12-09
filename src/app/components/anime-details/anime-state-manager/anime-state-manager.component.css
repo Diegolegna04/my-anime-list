@@ -132,6 +132,18 @@
   opacity: 1;
 }
 
+/* La spunta dello stato attivo arriva quando lo stato cambia */
+.check-in {
+  animation: check-in var(--dur) var(--ease-out);
+}
+
+@keyframes check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
 @media (max-width: 768px) {
   .state-manager {
     margin-top: 1.5rem;

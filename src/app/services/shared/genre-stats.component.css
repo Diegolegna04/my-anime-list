@@ -75,7 +75,17 @@ a.genre-name:hover {
   height: 100%;
   border-radius: inherit;
   background-color: var(--accent-color);
+  transform-origin: left center;
   transition: width var(--dur-fast) var(--ease-out);
+  /* Le barre crescono da zero quando compaiono, una dopo l'altra */
+  animation: bar-grow var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * var(--stagger));
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .genre-stats-loading {

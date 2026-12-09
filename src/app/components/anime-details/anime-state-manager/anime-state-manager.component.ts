@@ -1,6 +1,16 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Input,
+  OnChanges,
+  Output,
+  EventEmitter,
+  ChangeDetectionStrategy,
+  SimpleChanges,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { playMotion } from '../../../services/shared/motion';
 
 export type AnimeState =
   'non visto' | 'in visione' | 'completato' | 'da vedere' | 'droppato' | 'in pausa';
@@ -33,7 +43,7 @@ export interface StateOption {
   styleUrls: ['./anime-state-manager.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AnimeStateManagerComponent {
+export class AnimeStateManagerComponent implements OnChanges {
   @Input() currentState: AnimeState = 'non visto';
   @Input() isLoading = false;
   @Input() disabled = false;
@@ -102,11 +112,31 @@ export class AnimeStateManagerComponent {
   /**
    * Gestisce il click su un bottone di stato
    */
+  /** Il prossimo cambio di stato arriva da un clic: il pulsante attivo lo conferma */
+  private popOnNextState = false;
+
+  constructor(private host: ElementRef<HTMLElement>) {}
+
+  ngOnChanges(changes: SimpleChanges): void {
+    const change = changes['currentState'];
+    if (!change || change.firstChange || !this.popOnNextState) return;
+    this.popOnNextState = false;
+    // Il pulsante attivo esiste solo dopo il render
+    requestAnimationFrame(() =>
+      playMotion(
+        this.host.nativeElement.querySelector('button[aria-pressed="true"]'),
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }],
+        { duration: 300 },
+      ),
+    );
+  }
+
   onStateClick(state: AnimeState): void {
     if (this.isDisabled(state)) {
       return;
     }
 
+    this.popOnNextState = true;
     this.stateChanged.emit(state);
   }
 

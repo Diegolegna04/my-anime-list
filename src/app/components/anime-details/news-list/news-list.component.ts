@@ -43,6 +43,9 @@ export class NewsListComponent implements OnChanges {
     this.updateDisplayedNews();
   }
 
+  /** Indice della prima news appena aggiunta: la cascata riparte da lì (--i) */
+  firstNew = 0;
+
   private updateDisplayedNews(): void {
     this.displayedNews = this.news.slice(0, this.itemsToShow);
   }
@@ -50,6 +53,7 @@ export class NewsListComponent implements OnChanges {
   toggleExpand(): void {
     this.isExpanded = !this.isExpanded;
     if (this.isExpanded) {
+      this.firstNew = 0;
       this.updateDisplayedNews();
     }
   }
@@ -59,6 +63,7 @@ export class NewsListComponent implements OnChanges {
   }
 
   loadMore(): void {
+    this.firstNew = this.displayedNews.length;
     this.itemsToShow += this.increment;
     this.updateDisplayedNews();
   }

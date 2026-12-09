@@ -1,18 +1,18 @@
 # TODO — Animazioni "wow ma sobrie"
 
-> Piano preparato l'8/12/2026. **Implementato il 9/12/2026** sul branch `styling/animazioni` (creato da `master`), non ancora committato né unito.
-> Decisioni prese: **tutti e 5 i pacchetti**, lavoro sul branch **`styling/animazioni`** (da creare partendo da `main`).
+> Piano preparato l'8/12/2026. **Primo giro** implementato il 9/12/2026 (branch `styling/animazioni`) e unito in `master`.
+> **Secondo giro** (uscite, cambi di stato, form, numeri, liste) fatto il 9/12/2026 sul branch `styling/animazioni-2`: vedi in fondo.
 
 ## Come riprendere
 
 ```bash
-cd frontend
-git switch main && git pull
-git switch -c styling/animazioni
+cd my-anime-list
+git switch master && git pull
+git switch -c styling/<nome>
 npm start   # http://localhost:4200
 ```
 
-Poi chiedi a Claude: *"implementa ANIMAZIONI-TODO.md"* (con la skill `/styling`).
+Poi chiedi a Claude di lavorare con la skill `/styling`.
 
 ## Principi (cosa evita l'effetto pacchiano)
 
@@ -115,6 +115,65 @@ Poi chiedi a Claude: *"implementa ANIMAZIONI-TODO.md"* (con la skill `/styling`)
   - overlay del profilo e tendina dei suggerimenti;
   - con `prefers-reduced-motion: reduce` nessuna animazione (View Transitions, cascata, parallax, scroll).
 - Non provato: Safari e Firefox, dove le View Transitions o le animazioni legate allo scroll possono mancare. In quel caso la pagina funziona senza animazione.
+
+## Secondo giro (9/12/2026, branch `styling/animazioni-2`)
+
+Un commit per pacchetto, nell'ordine.
+
+### F — Pulizia
+- [x] Tolto lo shimmer infinito dalla barra degli episodi (violava §7)
+- [x] `@keyframes fadeIn` locali di profilo e news sostituite con `rise-in`
+- [x] Durate scritte a mano portate sui token: cambio pagina, tema, header, footer, drawer, freccia del menu, drag & drop
+- [x] Smooth scroll via JS con `scrollBehavior()` (`motion.ts`): con reduced-motion lo scorrimento è secco
+
+### A — Uscite
+- [x] `animate.enter` / `animate.leave` di Angular (sono in `@angular/core`, non serve `@angular/animations`). Classi globali in `styles.css`: `enter-rise`, `enter-fade`, `leave-fade`, `leave-drop`
+- [x] Il dialog del profilo si chiude con una dissolvenza e il riquadro scende; il passaggio tra la vista immagine e le impostazioni è in dissolvenza; zona pericolosa, avviso di modifiche non salvate e "Salva immagine" entrano
+- [x] La tendina dei suggerimenti risale e sfuma quando si chiude
+- [x] `animateLayout()` (`motion.ts`): View Transition locale con `view-transition-name: match-element` sui `.vt-item`. La pagina intorno non si muove (la `root` cambia di colpo); le card che restano scivolano, quelle tolte sfumano. Oltre 100 elementi, senza supporto o con reduced-motion il cambio è immediato. Usato per:
+  - preferito rimosso: la rimozione è ottimistica; se il server rifiuta compare un toast e la lista si ricarica;
+  - azioni sugli amici: dopo accetta, rifiuta o rimuovi la lista non passa più dallo spinner;
+  - filtro della libreria.
+
+### B — Scheda anime
+- [x] La scheda entra con `rise-in` dopo lo spinner. Se è arrivato il poster dalla card non c'è entrata, così la copertina non sfarfalla
+- [x] La sinossi (mobile) si allunga e si accorcia con un'animazione di altezza; in chiusura i puntini arrivano alla fine
+- [x] Episodi, voto, preferito e "in evidenza" entrano quando cambia lo stato (solo entrata: un'uscita lascerebbe un buco)
+- [x] Stato salvato: il pulsante attivo fa un piccolo pop (solo dopo un clic) e la spunta entra con `check-in`
+- [x] Traduzione: titolo e sinossi tradotti entrano in dissolvenza
+
+### C — Form ed esiti
+- [x] Login ↔ registrazione: la card cambia altezza con `growFrom()`; icona, titolo e sottotitolo in dissolvenza; i campi nuovi entrano
+- [x] Login o registrazione rifiutati: la card fa una scossa di ±4px, una volta sola (`shake()`)
+- [x] Globale: `.state` e `.state-icon` entrano; nell'esito positivo la spunta si disegna da sinistra (`clip-path`); `.alert-error` e `.field-error` entrano con `rise-in`
+
+### D — Numeri
+- [x] Statistiche del profilo: `CountUpDirective` (`[appCountUp]`) conta fino al valore in 600 ms, fuori da Angular; con reduced-motion mostra subito il valore
+- [x] Barre dei generi: crescono da zero (`scaleX`) a cascata
+- [x] Card "in evidenza" del profilo a cascata (`--i`)
+
+### E — Liste e caricamenti
+- [x] News e consigli: le voci aggiunte da "Carica altre" entrano a cascata, ripartendo dalla prima nuova (`firstNew`)
+- [x] Generi: categoria e ordinamento spostano le card con `animateLayout()`; la ricerca testuale no, perché cambia a ogni tasto. Le card entrano a cascata dopo lo scheletro
+- [x] Anime casuale: il nuovo risultato entra con `rise-in`
+- [x] Skeleton a griglia al posto dello spinner in stagionali, libreria e preferiti
+- Restano con lo spinner, perché non sono griglie: caricamento del profilo, pannello amici, anime casuale (lo spinner è già nel pulsante)
+
+### Verifica (9/12/2026)
+- `npm run build` ok: initial 529 kB (master 516 kB, budget 550). Sono +12,7 kB raw, +3 kB trasferiti: il runtime di `animate.enter`/`leave` (usato nell'header) e i nuovi helper. Il "0 kB" del primo giro qui non vale.
+- Test: 183/183.
+- Chrome con Playwright:
+  - **login a 1440:** la card passa da 609 a 651 px in modo fluido; la scossa sulla password corta funziona;
+  - **profilo:** le statistiche contano (144 → … → 211); il dialog si chiude con `leave-fade` e `drop-out` e poi viene rimosso; le barre usano `bar-grow`;
+  - **libreria:** il filtro passa per `vt-layout` (gruppi `match-element`) e le classi si tolgono alla fine;
+  - **scheda a 390:** la sinossi si apre da 146 a 875 px e si richiude con il troncamento alla fine; le news entrano a 0, 35 e 70 ms;
+  - **tendina dei suggerimenti:** esce con `suggest-out` e viene rimossa (anche la copia mobile nascosta);
+  - **reduced-motion:** numeri subito al valore finale, nessuna View Transition, nessuna animazione WAAPI, contenuto visibile.
+- Non provati dal vivo:
+  - riordino dei generi: Jikan risponde 503, si vede solo lo stato di errore, che entra;
+  - rimozione di un preferito e azioni sugli amici: avrebbero modificato dati veri dell'account;
+  - pop dello stato salvato: anche questo cambierebbe la lista;
+  - Safari e Firefox.
 
 ## Fonti
 - [Chrome for Developers – Motion guidance](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/motion)

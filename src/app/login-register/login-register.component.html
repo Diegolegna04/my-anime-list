@@ -21,7 +21,7 @@
       novalidate
     >
       @if (isRegistering) {
-        <div class="field">
+        <div class="field" animate.enter="enter-fade">
           <label class="field-label" for="username">Nome utente</label>
           <div class="input-icon">
             <i class="fas fa-user" aria-hidden="true"></i>
@@ -89,7 +89,7 @@
       </div>
 
       @if (!isRegistering) {
-        <div class="auth-options">
+        <div class="auth-options" animate.enter="enter-fade">
           <div class="remember-me">
             <input
               type="checkbox"
@@ -118,7 +118,7 @@
       </button>
 
       @if (showResendVerification && !isRegistering) {
-        <div class="alert alert-info resend-verification" role="status">
+        <div class="alert alert-info resend-verification enter-rise" role="status">
           <p>Non hai ricevuto l'email di verifica?</p>
           <button
             type="button"

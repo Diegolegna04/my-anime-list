@@ -5,12 +5,14 @@ import {
   inject,
   signal,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  ElementRef,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GenreService, Genre, GenreCategory } from '../services/genre.service';
 import { getGenreShortDescription } from '../services/constants/anime-genre-descriptions';
 import { getGenreIcon } from '../services/constants/genre-icons';
-import { SegmentedIndicatorDirective } from '../services/shared/motion';
+import { SegmentedIndicatorDirective, animateLayout } from '../services/shared/motion';
 
 type CategoryFilter = GenreCategory | 'all';
 type SortOrder = 'name' | 'count';
@@ -58,6 +60,8 @@ function normalize(text: string): string {
 })
 export class GenresComponent implements OnInit {
   private genreService = inject(GenreService);
+  private cdr = inject(ChangeDetectorRef);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly categories = CATEGORIES;
   readonly skeletonRows = Array.from({ length: 12 });
@@ -129,6 +133,24 @@ export class GenresComponent implements OnInit {
         console.error('Errore nel caricamento dei generi:', error);
         this.status.set('error');
       },
+    });
+  }
+
+  /** Filtro e ordinamento spostano le card al nuovo posto (animateLayout); la ricerca no, cambia a ogni tasto */
+  setCategory(category: CategoryFilter): void {
+    if (category === this.activeCategory()) return;
+    this.relayout(() => this.activeCategory.set(category));
+  }
+
+  setSort(order: SortOrder): void {
+    if (order === this.sortOrder()) return;
+    this.relayout(() => this.sortOrder.set(order));
+  }
+
+  private relayout(change: () => void): void {
+    animateLayout(this.host.nativeElement, () => {
+      change();
+      this.cdr.detectChanges();
     });
   }
 

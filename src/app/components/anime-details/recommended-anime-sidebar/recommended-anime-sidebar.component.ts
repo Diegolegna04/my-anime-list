@@ -49,15 +49,20 @@ export class RecommendedAnimeSidebarComponent implements OnChanges {
   }
 
   private resetDisplay(): void {
+    this.firstNew = 0;
     this.itemsToShow = 5;
     this.updateDisplayedAnime();
   }
+
+  /** Indice del primo consiglio appena aggiunto: la cascata riparte da lì (--i) */
+  firstNew = 0;
 
   private updateDisplayedAnime(): void {
     this.displayedAnime = this.recommendedAnime.slice(0, this.itemsToShow);
   }
 
   loadMore(): void {
+    this.firstNew = this.displayedAnime.length;
     this.itemsToShow += this.increment;
     this.updateDisplayedAnime();
   }

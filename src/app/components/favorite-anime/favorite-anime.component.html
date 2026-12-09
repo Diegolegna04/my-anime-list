@@ -7,10 +7,9 @@
 
   <section class="panel">
     @if (isLoading) {
-      <div class="loading-state" role="status">
-        <span class="spinner" aria-hidden="true"></span>
-        <p>Caricamento dei tuoi anime preferiti...</p>
-      </div>
+      <app-anime-grid-skeleton
+        label="Caricamento dei tuoi anime preferiti..."
+      ></app-anime-grid-skeleton>
     }
 
     @if (!isLoading && pendingDetails > 0) {
@@ -39,7 +38,7 @@
         @for (anime of favoriteAnime; track anime.id; let i = $index) {
           @if (anime.details?.data) {
             <div
-              class="anime-card"
+              class="anime-card vt-item"
               [style.--i]="i"
               role="link"
               tabindex="0"

@@ -95,6 +95,12 @@
   display: grid;
 }
 
+/* Le card entrano a cascata quando arrivano i dati (dopo lo scheletro) */
+.genre-list li.vt-item {
+  animation: rise-in var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * var(--stagger));
+}
+
 .genre-card {
   display: grid;
   grid-template-columns: auto 1fr auto;

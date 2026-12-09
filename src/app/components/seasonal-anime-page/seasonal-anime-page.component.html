@@ -89,10 +89,12 @@
     }
 
     @if (isLoading) {
-      <div class="loading-state" role="status">
-        <span class="spinner" aria-hidden="true"></span>
-        <p>Caricamento anime stagionali...</p>
-      </div>
+      <app-anime-grid-skeleton
+        [class.after-grid]="seasonalAnimeList.length > 0"
+        [list]="!isGridView"
+        [count]="isGridView ? 10 : 4"
+        label="Caricamento anime stagionali..."
+      ></app-anime-grid-skeleton>
     }
 
     @if (!isLoading && hasNextPage && seasonalAnimeList.length > 0) {

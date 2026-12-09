@@ -37,8 +37,8 @@ body {
    (theme-ready viene aggiunta da ThemeService dopo il primo frame) */
 .theme-ready body {
   transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+    background-color var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out);
 }
 
 /* I controlli dei form non ereditano il font per default */
@@ -379,7 +379,7 @@ app-footer {
 }
 
 ::view-transition-new(root) {
-  animation: vt-page-in 280ms var(--ease-out) both;
+  animation: vt-page-in var(--dur) var(--ease-out) both;
 }
 
 @keyframes vt-page-in {
@@ -536,7 +536,7 @@ app-footer {
   border-radius: var(--radius-lg);
   background-color: var(--card-bg);
   box-shadow: var(--card-shadow);
-  transition: background-color 0.3s ease;
+  transition: background-color var(--dur) var(--ease-out);
 }
 
 /* Intestazione di sezione dentro un pannello */
@@ -1396,10 +1396,8 @@ a.chip:hover {
 /* =====================================================================
    Entrate di tendine e overlay (@starting-style)
    Le regole stanno qui e non nei componenti perché l'incapsulamento di
-   Angular non riscrive i selettori dentro @starting-style. L'uscita resta
-   istantanea: per animare l'uscita di un @if servirebbe animate.leave di
-   Angular (disponibile dalla 22 installata, non ancora usato). Senza supporto i
-   pannelli compaiono e basta.
+   Angular non riscrive i selettori dentro @starting-style. Senza supporto i
+   pannelli compaiono e basta. Le uscite usano animate.leave (sotto).
    ===================================================================== */
 app-search-suggest {
   transform-origin: top right;
@@ -1434,6 +1432,115 @@ app-search-suggest {
     opacity: 0;
     transform: translateY(12px) scale(0.98);
   }
+}
+
+/* =====================================================================
+   Entrate e uscite dei blocchi di un @if / @for con animate.enter e
+   animate.leave di Angular (in @angular/core, nessun pacchetto in più):
+     <div animate.enter="enter-rise" animate.leave="leave-fade">
+   Angular aggiunge la classe, aspetta la fine dell'animazione e poi toglie
+   l'elemento. L'uscita è più rapida dell'entrata.
+   ===================================================================== */
+.enter-rise {
+  animation: rise-in var(--dur) var(--ease-out);
+}
+
+.enter-fade {
+  animation: fade-in var(--dur) var(--ease-out);
+}
+
+.leave-fade {
+  animation: fade-out var(--dur-fast) var(--ease-out) both;
+}
+
+.leave-drop {
+  animation: drop-out var(--dur-fast) var(--ease-out) both;
+}
+
+@keyframes drop-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* Chiusura del dialog del profilo: il fondo sfuma, il riquadro scende */
+.profile-overlay.leave-fade .overlay-content {
+  animation: drop-out var(--dur-fast) var(--ease-out) both;
+}
+
+/* Tendina dei suggerimenti: risale da dove è scesa */
+app-search-suggest.leave-fade {
+  animation-name: suggest-out;
+}
+
+@keyframes suggest-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+/* =====================================================================
+   Stati vuoti, di errore e di esito, ed errori dei form: entrano quando
+   compaiono. Nell'esito positivo la spunta si "disegna" da sinistra.
+   ===================================================================== */
+.state {
+  animation: rise-in var(--dur-slow) var(--ease-out);
+}
+
+.state-icon {
+  animation: icon-in var(--dur-slow) var(--ease-out);
+}
+
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.state-success .state-icon i {
+  animation: check-draw var(--dur-slow) var(--ease-out) var(--dur-fast) backwards;
+}
+
+@keyframes check-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.alert-error,
+.field-error {
+  animation: rise-in var(--dur) var(--ease-out);
+}
+
+/* =====================================================================
+   Cambi di layout animati (animateLayout in services/shared/motion.ts):
+   rimozioni, filtri e riordini. Solo durante la transizione ogni .vt-item
+   ha un nome proprio; la pagina intorno non si muove.
+   ===================================================================== */
+.vt-layout-scope .vt-item {
+  view-transition-name: match-element;
+}
+
+/* La pagina passa al nuovo stato di colpo: si muovono solo le .vt-item */
+html.vt-layout::view-transition-old(root) {
+  display: none;
+}
+
+html.vt-layout::view-transition-new(root) {
+  animation: none;
+}
+
+html.vt-layout::view-transition-group(*) {
+  animation-duration: var(--dur);
+  animation-timing-function: var(--ease-out);
+}
+
+/* Le card che scivolano non passano sopra l'header fisso */
+html.vt-layout::view-transition-group(app-header) {
+  z-index: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

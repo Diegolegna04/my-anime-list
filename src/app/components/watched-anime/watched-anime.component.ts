@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnimeService } from '../../services/anime.service';
 import { UserAnimeService } from '../../services/userAnimeService.service';
@@ -12,7 +12,7 @@ import { FriendService, FriendStats } from '../../services/friend.service';
 import { GenreStats, LibraryEntry } from '../../services/userAnimeService.service';
 import { GenreStatsComponent, GenreStatsState } from '../../services/shared/genre-stats.component';
 import { PosterTransitionDirective } from '../../services/shared/poster-transition';
-import { SegmentedIndicatorDirective } from '../../services/shared/motion';
+import { SegmentedIndicatorDirective, animateLayout } from '../../services/shared/motion';
 
 /** Stato salvato nel backend -> etichetta usata dai filtri della pagina */
 const STATE_LABELS: Record<string, string> = {
@@ -23,12 +23,15 @@ const STATE_LABELS: Record<string, string> = {
   dropped: 'droppato',
 };
 
+import { AnimeGridSkeletonComponent } from '../../services/shared/anime-grid-skeleton.component';
+
 @Component({
   selector: 'app-watched-anime',
   templateUrl: './watched-anime.component.html',
   standalone: true,
   imports: [
     TitleLanguageToggleComponent,
+    AnimeGridSkeletonComponent,
     RouterLink,
     CommonModule,
     GenreStatsComponent,
@@ -63,6 +66,7 @@ export class WatchedAnimeComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
     private destroyRef: DestroyRef,
+    private host: ElementRef<HTMLElement>,
   ) {}
 
   ngOnInit(): void {
@@ -240,21 +244,31 @@ export class WatchedAnimeComponent implements OnInit {
     });
   }
 
+  /** Le card che restano scivolano al nuovo posto, le altre sfumano (animateLayout) */
   setFilter(filter: string): void {
-    this.filter = filter;
-    this.applyFilter();
+    if (filter === this.filter) return;
+    const itemCount = Math.max(this.filteredAnime.length, this.matching(filter).length);
+    animateLayout(
+      this.host.nativeElement,
+      () => {
+        this.filter = filter;
+        this.applyFilter();
+      },
+      itemCount,
+    );
+  }
+
+  /** "Tutti" sono gli anime iniziati: i "Da vedere" hanno il loro filtro
+   *  (stesso conteggio del riquadro "Tutti gli anime" del profilo) */
+  private matching(filter: string): any[] {
+    const loadedAnime = this.watchedAnime.filter((anime) => anime.details);
+    return filter === 'all'
+      ? loadedAnime.filter((anime) => anime.state !== 'da vedere')
+      : loadedAnime.filter((anime) => anime.state === filter);
   }
 
   applyFilter(): void {
-    const loadedAnime = this.watchedAnime.filter((anime) => anime.details);
-
-    if (this.filter === 'all') {
-      // "Tutti" sono gli anime iniziati: i "Da vedere" hanno il loro filtro
-      // (stesso conteggio del riquadro "Tutti gli anime" del profilo)
-      this.filteredAnime = loadedAnime.filter((anime) => anime.state !== 'da vedere');
-    } else {
-      this.filteredAnime = loadedAnime.filter((anime) => anime.state === this.filter);
-    }
+    this.filteredAnime = this.matching(this.filter);
 
     this.filteredAnime.sort((a, b) => {
       const titleA = this.getTitle(a.details?.data).toLowerCase();

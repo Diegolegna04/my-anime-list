@@ -47,7 +47,13 @@ Token e classi stanno in `src/styles.css`. I componenti li usano e non ridefinis
      - `.segmented`: l'indicatore scivola da solo se il componente importa `SegmentedIndicatorDirective` (`services/shared/motion.ts`);
      - micro-animazioni al clic con `playMotion()` (`motion.ts`), che controlla da sé `prefers-reduced-motion`: la regola globale non copre la Web Animations API;
      - caricamento delle griglie: `<app-anime-grid-skeleton>` invece dello spinner;
-     - entrata di tendine e overlay con `@starting-style` in `styles.css` (non nei componenti: Angular non riscrive i selettori lì dentro).
+     - entrata di tendine e overlay con `@starting-style` in `styles.css` (non nei componenti: Angular non riscrive i selettori lì dentro);
+     - entrata e uscita di un blocco di `@if` / `@for` con `animate.enter="enter-rise"` (o `enter-fade`) e `animate.leave="leave-fade"` (o `leave-drop`), classi globali in `styles.css`. L'uscita è più rapida dell'entrata. Niente uscita per blocchi che stanno nel flusso: lascerebbero un buco finché non spariscono;
+     - rimozioni, filtri e riordini di una lista: `animateLayout(host, update, quanti)` (`motion.ts`) con la classe `vt-item` sugli elementi che devono scivolare. `update` aggiorna il DOM in modo sincrono (`cdr.detectChanges()`). Non va usata per la ricerca testuale;
+     - altezza che cambia (form, pannello): `growFrom(el, altezzaPrima)`; form rifiutato: `shake(el)`; testo appena cambiato: `fadeInNow(...)`;
+     - numeri delle statistiche: `[appCountUp]="valore"` al posto dell'interpolazione;
+     - scorrimento via JS: `behavior: scrollBehavior()`, mai `'smooth'` scritto a mano;
+     - stati vuoti, di errore e di esito (`.state`) ed errori dei form entrano da soli.
 8. **Un solo spinner** (`.spinner`, `.spinner-sm` nei pulsanti) e **una sola `@keyframes spin`**, quella globale. Non ridefinirla nei componenti.
 9. **Focus da tastiera:** l'anello globale `:focus-visible` c'è già. Non va rimosso con `outline: none` a meno di sostituirlo con un'alternativa visibile, per esempio bordo accento più `box-shadow: 0 0 0 3px var(--accent-ring)`.
 10. **Tema scuro:** tutto deve funzionare con `.dark-theme` sull'`<html>` usando solo i token. Nei componenti non servono regole `:host-context(.dark-theme)`, salvo casi davvero eccezionali.

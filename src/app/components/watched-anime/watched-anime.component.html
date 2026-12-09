@@ -139,12 +139,11 @@
       </div>
 
       @if (isLoading) {
-        <div class="loading-state" role="status">
-          <span class="spinner" aria-hidden="true"></span>
-          <p>
-            {{ isFriendView ? 'Caricamento della sua lista...' : 'Caricamento dei tuoi anime...' }}
-          </p>
-        </div>
+        <app-anime-grid-skeleton
+          [label]="
+            isFriendView ? 'Caricamento della sua lista...' : 'Caricamento dei tuoi anime...'
+          "
+        ></app-anime-grid-skeleton>
       }
 
       @if (!isLoading && pendingDetails > 0) {
@@ -158,7 +157,7 @@
         <div class="anime-grid">
           @for (anime of filteredAnime; track anime.id; let i = $index) {
             <div
-              class="anime-card"
+              class="anime-card vt-item"
               [style.--i]="i"
               role="link"
               tabindex="0"
