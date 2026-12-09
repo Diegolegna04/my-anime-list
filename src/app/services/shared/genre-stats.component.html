@@ -24,8 +24,8 @@
         <p class="genre-stats-message">{{ emptyText() }}</p>
       } @else {
         <ol class="genre-list">
-          @for (genre of top(); track genre.name) {
-            <li class="genre-row">
+          @for (genre of top(); track genre.name; let i = $index) {
+            <li class="genre-row" [style.--i]="i">
               <div class="genre-row-head">
                 @if (genre.malId !== null) {
                   <a

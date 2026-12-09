@@ -24,6 +24,7 @@ import { ProfileUpdate } from '../loginrequest';
 import { FriendsPanelComponent } from './friends-panel/friends-panel.component';
 import { GenreStatsComponent, GenreStatsState } from '../services/shared/genre-stats.component';
 import { PosterTransitionDirective } from '../services/shared/poster-transition';
+import { CountUpDirective } from '../services/shared/motion';
 
 @Component({
   selector: 'app-user-profile',
@@ -38,6 +39,7 @@ import { PosterTransitionDirective } from '../services/shared/poster-transition'
     CdkTrapFocus,
     GenreStatsComponent,
     PosterTransitionDirective,
+    CountUpDirective,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,

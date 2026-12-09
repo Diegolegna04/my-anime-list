@@ -1,4 +1,13 @@
-import { AfterViewInit, Directive, ElementRef, OnDestroy, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  Directive,
+  ElementRef,
+  Input,
+  NgZone,
+  OnChanges,
+  OnDestroy,
+  inject,
+} from '@angular/core';
 
 /** Stessa curva di --ease-out in styles.css */
 export const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
@@ -177,4 +186,50 @@ export function animateLayout(
   // Una navigazione del router può interrompere la transizione: niente errori in console
   transition.ready.catch(() => undefined);
   transition.finished.then(cleanup, cleanup);
+}
+
+/**
+ * Numero che conta fino al valore nuovo invece di scattare (statistiche del
+ * profilo). Scrive da sé il testo dell'elemento: non serve interpolarlo.
+ * Con reduced-motion il valore arriva subito.
+ */
+@Directive({ selector: '[appCountUp]', standalone: true })
+export class CountUpDirective implements OnChanges, OnDestroy {
+  @Input({ required: true }) appCountUp = 0;
+
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly zone = inject(NgZone);
+  private shown = 0;
+  private frame = 0;
+
+  ngOnChanges(): void {
+    const target = Number(this.appCountUp) || 0;
+    const from = this.shown;
+    cancelAnimationFrame(this.frame);
+    if (from === target || prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
+      this.render(target);
+      return;
+    }
+    const duration = 600;
+    const start = performance.now();
+    // Un frame per volta fuori da Angular: il conteggio non rilancia il change detection
+    this.zone.runOutsideAngular(() => {
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 4);
+        this.render(Math.round(from + (target - from) * eased));
+        if (t < 1) this.frame = requestAnimationFrame(step);
+      };
+      this.frame = requestAnimationFrame(step);
+    });
+  }
+
+  ngOnDestroy(): void {
+    cancelAnimationFrame(this.frame);
+  }
+
+  private render(value: number): void {
+    this.shown = value;
+    this.el.nativeElement.textContent = String(value);
+  }
 }

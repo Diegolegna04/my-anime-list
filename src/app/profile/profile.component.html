@@ -331,7 +331,7 @@
         <div class="stats-grid">
           <a class="stat-item" routerLink="/profile/watched-anime">
             <i class="fas fa-layer-group" aria-hidden="true"></i>
-            <span class="stat-value">{{ totalAnimeCount }}</span>
+            <span class="stat-value" [appCountUp]="totalAnimeCount"></span>
             <span class="stat-label">Tutti gli anime</span>
           </a>
           <a
@@ -340,7 +340,7 @@
             [queryParams]="{ filter: 'completato' }"
           >
             <i class="fas fa-tv" aria-hidden="true"></i>
-            <span class="stat-value">{{ watchedAnimeCount }}</span>
+            <span class="stat-value" [appCountUp]="watchedAnimeCount"></span>
             <span class="stat-label">Anime Visti</span>
           </a>
           <a
@@ -349,12 +349,12 @@
             [queryParams]="{ filter: 'in visione' }"
           >
             <i class="fas fa-play" aria-hidden="true"></i>
-            <span class="stat-value">{{ watchingAnimeCount }}</span>
+            <span class="stat-value" [appCountUp]="watchingAnimeCount"></span>
             <span class="stat-label">In Visione</span>
           </a>
           <a class="stat-item" routerLink="/profile/watched-anime/favourites">
             <i class="fas fa-heart" aria-hidden="true"></i>
-            <span class="stat-value">{{ animePreferiti }}</span>
+            <span class="stat-value" [appCountUp]="animePreferiti"></span>
             <span class="stat-label">Anime Preferiti</span>
           </a>
           <a
@@ -363,7 +363,7 @@
             [queryParams]="{ filter: 'da vedere' }"
           >
             <i class="fas fa-bookmark" aria-hidden="true"></i>
-            <span class="stat-value">{{ planToWatchCount }}</span>
+            <span class="stat-value" [appCountUp]="planToWatchCount"></span>
             <span class="stat-label">Da vedere</span>
           </a>
         </div>
@@ -393,9 +393,10 @@
           cdkDropListOrientation="horizontal"
           (cdkDropListDropped)="drop($event)"
         >
-          @for (anime of inEvidenza; track anime.mal_id) {
+          @for (anime of inEvidenza; track anime.mal_id; let i = $index) {
             <div
               class="anime-card"
+              [style.--i]="i"
               cdkDrag
               role="link"
               tabindex="0"
