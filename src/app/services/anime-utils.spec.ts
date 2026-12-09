@@ -158,23 +158,23 @@ describe('anime-utils', () => {
     });
 
     it('senza dati la stagione nuova parte dal giorno 5', () => {
-      expect(fallbackSeasonStarted(new Date(2026, 8, 28))).toBeFalse();
-      expect(fallbackSeasonStarted(new Date(2026, 9, 4))).toBeFalse();
-      expect(fallbackSeasonStarted(new Date(2026, 9, 5))).toBeTrue();
+      expect(fallbackSeasonStarted(new Date(2026, 8, 28))).toBe(false);
+      expect(fallbackSeasonStarted(new Date(2026, 9, 4))).toBe(false);
+      expect(fallbackSeasonStarted(new Date(2026, 9, 5))).toBe(true);
     });
   });
 
   describe('isSeasonStarted', () => {
     it('autunno 2026: il 1/10 non è ancora partito, il 2/10 con "Il monologo della speziale" sì', () => {
-      expect(isSeasonStarted(FALL_2026, new Date(2026, 8, 28))).toBeFalse();
-      expect(isSeasonStarted(FALL_2026, new Date(2026, 9, 1))).toBeFalse();
-      expect(isSeasonStarted(FALL_2026, new Date(2026, 9, 2))).toBeTrue();
+      expect(isSeasonStarted(FALL_2026, new Date(2026, 8, 28))).toBe(false);
+      expect(isSeasonStarted(FALL_2026, new Date(2026, 9, 1))).toBe(false);
+      expect(isSeasonStarted(FALL_2026, new Date(2026, 9, 2))).toBe(true);
     });
 
     it('senza members usa la posizione nella lista (già ordinata per popolarità)', () => {
       const noMembers = FALL_2026.map(({ members, ...anime }) => anime);
-      expect(isSeasonStarted(noMembers, new Date(2026, 9, 1))).toBeFalse();
-      expect(isSeasonStarted(noMembers, new Date(2026, 9, 2))).toBeTrue();
+      expect(isSeasonStarted(noMembers, new Date(2026, 9, 1))).toBe(false);
+      expect(isSeasonStarted(noMembers, new Date(2026, 9, 2))).toBe(true);
     });
 
     it('ignora film e special e liste vuote', () => {
@@ -184,15 +184,15 @@ describe('anime-utils', () => {
         members: 999999,
         aired: { from: '2026-09-01T00:00:00+00:00' },
       };
-      expect(isSeasonStarted([movie, ...FALL_2026], new Date(2026, 9, 1))).toBeFalse();
-      expect(isSeasonStarted([], new Date(2026, 9, 10))).toBeFalse();
+      expect(isSeasonStarted([movie, ...FALL_2026], new Date(2026, 9, 1))).toBe(false);
+      expect(isSeasonStarted([], new Date(2026, 9, 10))).toBe(false);
     });
   });
 
   it('stagione apribile solo con abbastanza titoli annunciati', () => {
-    expect(hasAnnouncedTitles(FALL_2026)).toBeTrue();
-    expect(hasAnnouncedTitles(FALL_2026.slice(0, 4))).toBeFalse();
-    expect(hasAnnouncedTitles([])).toBeFalse();
+    expect(hasAnnouncedTitles(FALL_2026)).toBe(true);
+    expect(hasAnnouncedTitles(FALL_2026.slice(0, 4))).toBe(false);
+    expect(hasAnnouncedTitles([])).toBe(false);
   });
 
   it('riconosce di che stagione è una lista', () => {

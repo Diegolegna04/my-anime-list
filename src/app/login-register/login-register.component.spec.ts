@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -8,16 +9,18 @@ import { ToastService } from '../services/toast.service';
 
 describe('LoginRegisterComponent', () => {
   let component: LoginRegisterComponent;
-  let auth: jasmine.SpyObj<AuthService>;
-  let toast: jasmine.SpyObj<ToastService>;
+  let auth: Pick<MockedObject<AuthService>, 'login' | 'register' | 'resendVerification'>;
+  let toast: Pick<MockedObject<ToastService>, 'show'>;
 
   beforeEach(() => {
-    auth = jasmine.createSpyObj<AuthService>('AuthService', [
-      'login',
-      'register',
-      'resendVerification',
-    ]);
-    toast = jasmine.createSpyObj<ToastService>('ToastService', ['show']);
+    auth = {
+      login: vi.fn().mockName('AuthService.login'),
+      register: vi.fn().mockName('AuthService.register'),
+      resendVerification: vi.fn().mockName('AuthService.resendVerification'),
+    };
+    toast = {
+      show: vi.fn().mockName('ToastService.show'),
+    };
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -26,26 +29,28 @@ describe('LoginRegisterComponent', () => {
       ],
     });
     component = TestBed.createComponent(LoginRegisterComponent).componentInstance;
-    spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   });
 
   it('il login chiama AuthService.login con i valori del form', () => {
-    auth.login.and.returnValue(of({ username: 'mario' }));
+    auth.login.mockReturnValue(of({ username: 'mario' }));
     component.loginData = { email: 'mario@example.com', password: 'segreta', rememberMe: true };
 
     component.onLogin();
 
-    expect(auth.login).toHaveBeenCalledOnceWith('mario@example.com', 'segreta', true);
+    expect(auth.login).toHaveBeenCalledTimes(1);
+
+    expect(auth.login).toHaveBeenCalledWith('mario@example.com', 'segreta', true);
     expect(toast.show).toHaveBeenCalledWith(
       'Accesso effettuato con successo! Benvenuto.',
       'success',
     );
-    expect(component.accessoEffettuato).toBeTrue();
-    expect(component.isLoading).toBeFalse();
+    expect(component.accessoEffettuato).toBe(true);
+    expect(component.isLoading).toBe(false);
   });
 
   it('il login fallito per credenziali errate mostra il messaggio di errore', () => {
-    auth.login.and.returnValue(throwError(() => ({ status: 401 })));
+    auth.login.mockReturnValue(throwError(() => ({ status: 401 })));
 
     component.onLogin();
 
@@ -53,12 +58,12 @@ describe('LoginRegisterComponent', () => {
       'Credenziali non valide. Controlla email e password.',
       'error',
     );
-    expect(component.isLoading).toBeFalse();
-    expect(component.accessoEffettuato).toBeFalse();
+    expect(component.isLoading).toBe(false);
+    expect(component.accessoEffettuato).toBe(false);
   });
 
   it('il login fallito mostra il messaggio del server per 429', () => {
-    auth.login.and.returnValue(
+    auth.login.mockReturnValue(
       throwError(() => ({ status: 429, error: { error: 'Troppi tentativi' } })),
     );
 
@@ -68,22 +73,24 @@ describe('LoginRegisterComponent', () => {
   });
 
   it('email non verificata propone il reinvio', () => {
-    auth.login.and.returnValue(
+    auth.login.mockReturnValue(
       throwError(() => ({ status: 403, error: { code: 'EMAIL_NOT_VERIFIED' } })),
     );
 
     component.onLogin();
 
-    expect(component.showResendVerification).toBeTrue();
+    expect(component.showResendVerification).toBe(true);
   });
 
   it('la registrazione chiama AuthService.register con i valori del form', () => {
-    auth.register.and.returnValue(of({ message: 'ok' }));
+    auth.register.mockReturnValue(of({ message: 'ok' }));
     component.registerData = { username: 'mario', email: 'mario@example.com', password: 'segreta' };
 
     component.onRegister();
 
-    expect(auth.register).toHaveBeenCalledOnceWith('mario', 'mario@example.com', 'segreta');
+    expect(auth.register).toHaveBeenCalledTimes(1);
+
+    expect(auth.register).toHaveBeenCalledWith('mario', 'mario@example.com', 'segreta');
     expect(toast.show).toHaveBeenCalledWith(
       "Registrazione completata! Controlla la tua email per verificare l'account.",
       'success',
@@ -91,7 +98,7 @@ describe('LoginRegisterComponent', () => {
   });
 
   it('la registrazione fallita mostra il messaggio del server', () => {
-    auth.register.and.returnValue(
+    auth.register.mockReturnValue(
       throwError(() => ({ status: 409, error: { error: 'Nome utente già in uso' } })),
     );
     component.registerData = { username: 'mario', email: 'mario@example.com', password: 'segreta' };
@@ -99,7 +106,7 @@ describe('LoginRegisterComponent', () => {
     component.onRegister();
 
     expect(toast.show).toHaveBeenCalledWith('Nome utente già in uso', 'error');
-    expect(component.isLoading).toBeFalse();
+    expect(component.isLoading).toBe(false);
   });
 
   it('la registrazione con password troppo corta non chiama il servizio', () => {

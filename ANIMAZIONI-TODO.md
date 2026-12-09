@@ -79,7 +79,7 @@ Poi chiedi a Claude: *"implementa ANIMAZIONI-TODO.md"* (con la skill `/styling`)
 
 ## Verifica finale
 - [x] `npm run build`: typecheck e budget del bundle
-- [x] `npx ng test --watch=false --browsers=ChromeHeadless`: card, header e home hanno spec
+- [x] `npx ng test --watch=false`: card, header e home hanno spec
 - [x] Playwright su Chrome a 1440 e 390 px, tema chiaro e scuro:
   - percorso home → card → dettaglio (morph del poster) → indietro;
   - ricerca con "Carica altri";

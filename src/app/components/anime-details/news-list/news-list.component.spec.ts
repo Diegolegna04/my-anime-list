@@ -30,7 +30,7 @@ describe('NewsListComponent', () => {
   });
 
   it('con il servizio giù lo dice e permette di riprovare', () => {
-    const retry = jasmine.createSpy('retry');
+    const retry = vi.fn().mockName('retry');
     component.retry.subscribe(retry);
     fixture.componentRef.setInput('status', 'error');
     fixture.detectChanges();
