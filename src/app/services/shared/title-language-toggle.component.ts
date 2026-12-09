@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 export type TitleLanguage = 'english' | 'original';
 
@@ -11,6 +11,7 @@ export type TitleLanguage = 'english' | 'original';
 @Component({
   selector: 'app-title-language-toggle',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="segmented" role="group" aria-label="Lingua dei titoli">
       <button

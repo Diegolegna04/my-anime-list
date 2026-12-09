@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnimeService } from '../../services/anime.service';
 import { UserAnimeService } from '../../services/userAnimeService.service';
@@ -26,6 +26,7 @@ const STATE_LABELS: Record<string, string> = {
   templateUrl: './watched-anime.component.html',
   standalone: true,
   imports: [TitleLanguageToggleComponent, RouterLink, CommonModule, GenreStatsComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./watched-anime.component.css'],
 })
 export class WatchedAnimeComponent implements OnInit {

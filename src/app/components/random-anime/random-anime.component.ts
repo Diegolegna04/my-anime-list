@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+
 import { RouterLink } from '@angular/router';
 import { AnimeService } from '../../services/anime.service';
 import { AnimeData } from '../../services/anime.models';
@@ -7,8 +7,9 @@ import { withCleanSynopsis } from '../../services/anime-utils';
 
 @Component({
   selector: 'app-random-anime',
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink],
   templateUrl: './random-anime.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './random-anime.component.css',
 })
 export class RandomAnimeComponent {

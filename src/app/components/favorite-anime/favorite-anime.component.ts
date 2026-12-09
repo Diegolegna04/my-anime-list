@@ -1,16 +1,17 @@
-import { Component, DestroyRef, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnimeService } from '../../services/anime.service';
 import { UserAnimeService } from '../../services/userAnimeService.service';
 import { ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { TitleLanguageToggleComponent } from '../../services/shared/title-language-toggle.component';
 
 @Component({
   selector: 'app-favorite-anime',
   templateUrl: './favorite-anime.component.html',
   standalone: true,
-  imports: [TitleLanguageToggleComponent, CommonModule],
+  imports: [TitleLanguageToggleComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./favorite-anime.component.css'],
 })
 export class FavoriteAnimeComponent implements OnInit {

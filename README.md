@@ -6,7 +6,7 @@
 ![Vercel](https://img.shields.io/badge/Vercel-deployed-000000?style=flat-square&logo=vercel)
 ![Status](https://img.shields.io/badge/Status-WIP-orange?style=flat-square)
 
-A personal anime tracking web app inspired by MyAnimeList, built with Angular 20 and a Java/Quarkus backend.
+A personal anime tracking web app inspired by MyAnimeList, built with Angular 22 and a Java/Quarkus backend.
 
 ---
 
@@ -44,7 +44,7 @@ MyAnimeList is great for data, but the UI feels dated and the experience is clun
 
 | Layer | Technology |
 |---|---|
-| Frontend | Angular 20 — standalone components, signals, RxJS |
+| Frontend | Angular 22 — standalone components, signals, RxJS |
 | Backend | Java 21 · Quarkus 3 · Maven · Panache |
 | Database | MongoDB |
 | Hosting | Vercel (frontend) · Railway (backend + MongoDB) |

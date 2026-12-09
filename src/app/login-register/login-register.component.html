@@ -20,22 +20,24 @@
       autocomplete="on"
       novalidate
     >
-      <div class="field" *ngIf="isRegistering">
-        <label class="field-label" for="username">Nome utente</label>
-        <div class="input-icon">
-          <i class="fas fa-user" aria-hidden="true"></i>
-          <input
-            id="username"
-            name="username"
-            type="text"
-            class="input"
-            [(ngModel)]="registerData.username"
-            required
-            minlength="2"
-            placeholder="Il tuo nome utente"
-          />
+      @if (isRegistering) {
+        <div class="field">
+          <label class="field-label" for="username">Nome utente</label>
+          <div class="input-icon">
+            <i class="fas fa-user" aria-hidden="true"></i>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              class="input"
+              [(ngModel)]="registerData.username"
+              required
+              minlength="2"
+              placeholder="Il tuo nome utente"
+            />
+          </div>
         </div>
-      </div>
+      }
 
       <div class="field">
         <label class="field-label" for="email">Email</label>
@@ -86,64 +88,66 @@
         </div>
       </div>
 
-      <div class="auth-options" *ngIf="!isRegistering">
-        <div class="remember-me">
-          <input
-            type="checkbox"
-            id="rememberMe"
-            name="rememberMe"
-            [(ngModel)]="loginData.rememberMe"
-          />
-          <label for="rememberMe">Ricordami</label>
+      @if (!isRegistering) {
+        <div class="auth-options">
+          <div class="remember-me">
+            <input
+              type="checkbox"
+              id="rememberMe"
+              name="rememberMe"
+              [(ngModel)]="loginData.rememberMe"
+            />
+            <label for="rememberMe">Ricordami</label>
+          </div>
+          <a routerLink="/forgot-password">Password dimenticata?</a>
         </div>
-        <a routerLink="/forgot-password">Password dimenticata?</a>
-      </div>
+      }
 
       <button
         type="submit"
         class="btn btn-primary btn-block"
         [disabled]="isLoading || authForm.invalid"
       >
-        <ng-container *ngIf="!isLoading">{{
-          isRegistering ? 'Registrati' : 'Accedi'
-        }}</ng-container>
-        <ng-container *ngIf="isLoading">
+        @if (!isLoading) {
+          {{ isRegistering ? 'Registrati' : 'Accedi' }}
+        }
+        @if (isLoading) {
           <span class="spinner spinner-sm" aria-hidden="true"></span>
           {{ isRegistering ? 'Registrazione...' : 'Accesso...' }}
-        </ng-container>
+        }
       </button>
 
-      <div
-        class="alert alert-info resend-verification"
-        role="status"
-        *ngIf="showResendVerification && !isRegistering"
-      >
-        <p>Non hai ricevuto l'email di verifica?</p>
-        <button
-          type="button"
-          class="btn btn-secondary btn-sm"
-          [disabled]="isResending"
-          (click)="resendVerificationEmail()"
-        >
-          <span *ngIf="isResending" class="spinner spinner-sm" aria-hidden="true"></span>
-          {{ isResending ? 'Invio in corso...' : 'Invia di nuovo' }}
-        </button>
-      </div>
+      @if (showResendVerification && !isRegistering) {
+        <div class="alert alert-info resend-verification" role="status">
+          <p>Non hai ricevuto l'email di verifica?</p>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            [disabled]="isResending"
+            (click)="resendVerificationEmail()"
+          >
+            @if (isResending) {
+              <span class="spinner spinner-sm" aria-hidden="true"></span>
+            }
+            {{ isResending ? 'Invio in corso...' : 'Invia di nuovo' }}
+          </button>
+        </div>
+      }
     </form>
 
     <p class="auth-footer">
-      <ng-container *ngIf="!isRegistering"
-        >Non hai un account?
+      @if (!isRegistering) {
+        Non hai un account?
         <button type="button" class="link" (click)="toggleRegister()">Registrati</button>
-      </ng-container>
-      <ng-container *ngIf="isRegistering"
-        >Hai già un account?
+      }
+      @if (isRegistering) {
+        Hai già un account?
         <button type="button" class="link" (click)="toggleRegister()">Accedi</button>
-      </ng-container>
+      }
     </p>
 
-    <p *ngIf="accessoEffettuato" class="alert alert-info connected-message" role="status">
-      Sei già connesso.
-    </p>
+    @if (accessoEffettuato) {
+      <p class="alert alert-info connected-message" role="status">Sei già connesso.</p>
+    }
   </div>
 </div>

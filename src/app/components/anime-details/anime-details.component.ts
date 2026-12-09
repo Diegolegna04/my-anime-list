@@ -1,7 +1,13 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectorRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
+
 import { Subject, takeUntil, finalize } from 'rxjs';
 import { AnimeService } from '../../services/anime.service';
 import { withCleanSynopsis } from '../../services/anime-utils';
@@ -32,7 +38,6 @@ export type LoadStatus = 'loading' | 'ready' | 'error';
   templateUrl: './anime-details.component.html',
   styleUrls: ['./anime-details.component.css'],
   imports: [
-    CommonModule,
     AnimeInfoCardComponent,
     AnimeStateManagerComponent,
     EpisodesTrackerComponent,
@@ -41,6 +46,7 @@ export type LoadStatus = 'loading' | 'ready' | 'error';
     NewsListComponent,
     RecommendedAnimeSidebarComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class AnimeDetailsComponent implements OnInit, OnDestroy {

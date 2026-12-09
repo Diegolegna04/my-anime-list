@@ -8,6 +8,7 @@ import {
   OnDestroy,
   ViewChild,
   afterNextRender,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -36,6 +37,7 @@ import { GenreStatsComponent, GenreStatsState } from '../services/shared/genre-s
     CdkTrapFocus,
     GenreStatsComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class ProfileComponent implements OnInit, OnDestroy {

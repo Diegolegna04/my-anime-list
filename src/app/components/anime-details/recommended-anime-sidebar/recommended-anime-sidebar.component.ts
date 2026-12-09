@@ -1,5 +1,13 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { RouterLink } from '@angular/router';
 
 export interface RecommendedAnime {
@@ -15,8 +23,9 @@ export interface RecommendedAnime {
 @Component({
   selector: 'app-recommended-anime-sidebar',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink],
   templateUrl: './recommended-anime-sidebar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./recommended-anime-sidebar.component.css'],
 })
 export class RecommendedAnimeSidebarComponent implements OnChanges {
