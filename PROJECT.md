@@ -38,7 +38,7 @@ src/app/
 
 - Sessione basata su cookie httpOnly (`SESSION_COOKIE`) impostato dal backend: tutte le chiamate autenticate usano `withCredentials: true`, nessun token in `localStorage`.
 - `AuthService` mantiene solo stato "specchio" in `localStorage` (`accessoEffettuato`, `userData`, `username`, `profileImage`) per idratare la UI senza round-trip; la fonte di verità resta il cookie + `/api/auth/profile`.
-- Login e registrazione (`login-register.component.ts`) passano da `AuthService.login()` / `register()`; lo stesso servizio gestisce verifica email, reset password e `updateProfile()`.
+- Login e registrazione (`login-register.ts`) passano da `AuthService.login()` / `register()`; lo stesso servizio gestisce verifica email, reset password e `updateProfile()`.
 - La password viaggia in chiaro nel body delle richieste (solo su HTTPS): nessun hashing lato client, l'hash è responsabilità del backend. La minima lunghezza è 6 caratteri.
 
 ## Integrazione con il backend
@@ -50,7 +50,7 @@ src/app/
   - `getAnimeById` (usato dalle liste: profilo, anime visti, preferiti) ritenta anche su 502/503/504 e salva la risposta in `localStorage` per 24 ore (`animeCache:<id>`), più una cache in memoria;
   - la pagina di dettaglio usa `getAnimeDetails`: sempre fresca, mai cache, ritenta solo su 429 (con Jikan giù fallisce subito senza intasare la coda).
 - Liste utente: `getLibrary()` restituisce la libreria in una sola richiesta con titoli e copertine; per le voci rimaste senza dati (`anime: null`) il componente recupera i dettagli con `getAnimeById`.
-- Vista amico (`/profile/friends/:username`, stesso `WatchedAnimeComponent`): statistiche e libreria in sola lettura da `/api/friends/{username}/library`.
+- Vista amico (`/profile/friends/:username`, stesso `WatchedAnime`): statistiche e libreria in sola lettura da `/api/friends/{username}/library`.
 
 ## Stato dei test
 
