@@ -1,8 +1,10 @@
+import { inject } from '@angular/core';
 import {
   ActivatedRouteSnapshot,
   PreloadAllModules,
   provideRouter,
   Routes,
+  Router,
   ViewTransitionInfo,
   withInMemoryScrolling,
   withPreloading,
@@ -10,7 +12,13 @@ import {
 } from '@angular/router';
 import { HomeComponent } from './home/home.component';
 import { authGuard } from './auth.guard';
-import { clearPosterTransition } from './services/shared/poster-transition';
+import {
+  clearPosterTransition,
+  landPosterFlight,
+  preparePosterReturn,
+  restoreCardPosition,
+  stopCardAnchor,
+} from './services/shared/poster-transition';
 
 // Solo la home è nel bundle iniziale: le altre pagine sono chunk separati,
 // scaricati in background subito dopo l'avvio (PreloadAllModules).
@@ -125,11 +133,32 @@ function routePath(snapshot: ActivatedRouteSnapshot): string {
   return parts.join('/');
 }
 
+/** Id dell'anime se il percorso è una scheda ("anime/21" -> 21) */
+function animeIdOf(path: string): number | null {
+  const match = /^anime\/(\d+)$/.exec(path);
+  return match ? Number(match[1]) : null;
+}
+
 function onViewTransitionCreated({ transition, from, to }: ViewTransitionInfo): void {
   // Se cambia solo la query (una nuova ricerca, un filtro) la pagina resta la stessa:
   // niente dissolvenza, il contenuto si aggiorna da sé
-  if (routePath(from) === routePath(to)) {
+  stopCardAnchor();
+  const fromPath = routePath(from);
+  const toPath = routePath(to);
+  if (fromPath === toPath) {
     transition.skipTransition();
+  } else {
+    // Card cliccata: il poster atterra sulla scheda anche se questa è già pronta
+    landPosterFlight(transition, animeIdOf(toPath));
+    // Lasciando una scheda il poster torna nella sua card, se la pagina nuova la mostra
+    const fromAnime = animeIdOf(fromPath);
+    if (fromAnime) {
+      // Con "indietro" la lista torna con la card cliccata al suo posto
+      if (inject(Router).currentNavigation()?.trigger === 'popstate') {
+        restoreCardPosition(transition, fromAnime);
+      }
+      preparePosterReturn(transition, fromAnime);
+    }
   }
   // Il nome "poster" deve restare su un solo elemento: via appena finisce
   transition.finished.finally(clearPosterTransition);

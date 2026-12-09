@@ -408,6 +408,16 @@ app-footer {
   border-radius: var(--radius-md);
 }
 
+/* Poster che torna nella sua card quando la lista arriva dopo la pagina
+   (poster-transition.ts): una copia fissata sopra tutto, poi rimossa */
+.poster-ghost {
+  position: fixed;
+  z-index: 2000;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+
 /* =====================================================================
    Layout di pagina
    ===================================================================== */

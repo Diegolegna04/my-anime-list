@@ -5,7 +5,7 @@
       <div class="main-content">
         <span class="skeleton title-skeleton" aria-hidden="true"></span>
         <div class="anime-info">
-          <img [src]="posterPreview" alt="" class="cover-image vt-poster" />
+          <img [src]="posterPreview" alt="" class="cover-image vt-poster" data-poster-cover />
           <div class="info-text loading-state" role="status">
             <div class="spinner" aria-hidden="true"></div>
             <p>Caricamento anime...</p>
@@ -28,6 +28,7 @@
             [src]="animeDetails.images.jpg.large_image_url"
             [alt]="animeDetails.title"
             class="cover-image"
+            data-poster-cover
             fetchpriority="high"
             [style.background-image]="posterPreview ? 'url(' + posterPreview + ')' : null"
           />
