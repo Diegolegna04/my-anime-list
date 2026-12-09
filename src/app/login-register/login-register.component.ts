@@ -202,9 +202,12 @@ export class LoginRegisterComponent implements OnInit, OnDestroy {
               'success',
             );
 
-            setTimeout(() => {
-              this.isRegistering = false;
+            // Al login con la stessa animazione del link "Accedi"; il timer si cancella
+            // se nel frattempo si lascia la pagina (ngOnDestroy)
+            clearTimeout(this.redirectTimer);
+            this.redirectTimer = setTimeout(() => {
               this.registerData = { username: '', email: '', password: '' };
+              if (this.isRegistering) this.toggleRegister();
             }, 1500);
           }
         },

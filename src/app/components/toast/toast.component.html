@@ -20,6 +20,15 @@
       }
     </div>
     <div class="toast-message">{{ toastService.toast().message }}</div>
+    @if (toastService.toast().action; as action) {
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm toast-action"
+        (click)="toastService.runAction()"
+      >
+        {{ action.label }}
+      </button>
+    }
     <button
       type="button"
       class="toast-close"
@@ -29,5 +38,12 @@
       <i class="fas fa-times" aria-hidden="true"></i>
     </button>
   </div>
-  <div class="toast-progress" [class.animate]="toastService.toast().show"></div>
+  <!-- Un elemento nuovo per ogni toast (track id): la barra riparte anche con due toast di fila -->
+  @for (toast of [toastService.toast()]; track toast.id) {
+    <div
+      class="toast-progress"
+      [class.animate]="toast.show"
+      [style.animation-duration.ms]="toast.duration"
+    ></div>
+  }
 </div>

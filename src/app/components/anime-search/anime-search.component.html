@@ -109,7 +109,21 @@
         </div>
       }
 
-      @if (displayedResults.length === 0 && !isLoading) {
+      @if (searchError && !isLoading) {
+        <div class="state state-error" role="alert">
+          <span class="state-icon"
+            ><i class="fas fa-exclamation-triangle" aria-hidden="true"></i
+          ></span>
+          <h3 class="state-title">La ricerca non è riuscita</h3>
+          <p class="state-text">
+            Il servizio che fornisce i dati degli anime non risponde. Di solito si risolve in pochi
+            minuti.
+          </p>
+          <button type="button" class="btn btn-primary" (click)="performFullSearch(query)">
+            <i class="fas fa-redo" aria-hidden="true"></i> Riprova
+          </button>
+        </div>
+      } @else if (displayedResults.length === 0 && !isLoading) {
         <div class="state">
           <span class="state-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
           <h3 class="state-title">Nessun risultato</h3>

@@ -66,6 +66,12 @@
   color: var(--text-primary);
 }
 
+/* Tap target pieno (44px): "Annulla" va preso al volo, spesso da telefono */
+.toast-action {
+  flex-shrink: 0;
+  min-height: 44px;
+}
+
 .toast-close {
   display: grid;
   place-items: center;
@@ -96,6 +102,7 @@
 }
 
 .toast-progress.animate {
+  /* La durata vera arriva dal servizio (4 s, 7 s con "Annulla") */
   animation: toast-progress-shrink 4s linear forwards;
 }
 

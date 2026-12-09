@@ -1122,6 +1122,20 @@ button.link:hover {
   margin-top: 1.25rem;
 }
 
+/* Più azioni in uno stato (Riprova + Torna alla home): affiancate, in colonna su telefono */
+.state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .state-actions .btn {
+    width: 100%;
+  }
+}
+
 /* Messaggio in linea (errori di form, avvisi) */
 .alert {
   padding: 0.75rem 1rem;

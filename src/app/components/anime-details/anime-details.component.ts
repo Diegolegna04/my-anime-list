@@ -7,10 +7,10 @@ import {
   ElementRef,
   ViewChild,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 
-import { Subject, takeUntil, finalize } from 'rxjs';
+import { Observable, Subject, concat, finalize, last, takeUntil } from 'rxjs';
 import { AnimeService } from '../../services/anime.service';
 import { withCleanSynopsis } from '../../services/anime-utils';
 import { takePendingPoster } from '../../services/shared/poster-transition';
@@ -42,6 +42,7 @@ export type LoadStatus = 'loading' | 'ready' | 'error';
   templateUrl: './anime-details.component.html',
   styleUrls: ['./anime-details.component.css'],
   imports: [
+    RouterLink,
     AnimeInfoCardComponent,
     AnimeStateManagerComponent,
     EpisodesTrackerComponent,
@@ -75,6 +76,8 @@ export class AnimeDetailsComponent implements OnInit, OnDestroy {
   isTranslating = false;
   isLoadingUserData = true;
   isLoadingAnimeData = true;
+  /** Perché la scheda non è arrivata: id inesistente (404) o servizio che non risponde */
+  loadError: 'not-found' | 'unavailable' | null = null;
   /** Poster della card cliccata: si vede subito mentre la scheda carica (e fa da arrivo al volo del poster) */
   posterPreview: string | null = null;
   /** Su telefono la sinossi parte chiusa a 6 righe */
@@ -83,6 +86,8 @@ export class AnimeDetailsComponent implements OnInit, OnDestroy {
   @ViewChild('titleEl') private titleEl?: ElementRef<HTMLElement>;
   @ViewChild('synopsisEl') private synopsisEl?: ElementRef<HTMLElement>;
   private destroy$ = new Subject<void>();
+  /** Un "Annulla" può arrivare dal toast quando la scheda è già chiusa */
+  private destroyed = false;
   /** Emette a ogni cambio di id e alla distruzione: annulla le richieste dell'anime precedente */
   private reload$ = new Subject<void>();
 
@@ -107,6 +112,7 @@ export class AnimeDetailsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     this.reload$.next();
     this.reload$.complete();
     this.destroy$.next();
@@ -128,9 +134,15 @@ export class AnimeDetailsComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** "Riprova" dallo stato di errore: ricarica tutta la scheda */
+  retryLoad(): void {
+    this.loadAllData();
+  }
+
   private loadAllData(): void {
     this.reload$.next();
     this.isLoadingAnimeData = true;
+    this.loadError = null;
     this.posterPreview = takePendingPoster(this.animeId);
     this.synopsisExpanded = false;
     this.isLoadingUserData = true;
@@ -158,9 +170,10 @@ export class AnimeDetailsComponent implements OnInit, OnDestroy {
         next: (response) => {
           this.animeDetails = withCleanSynopsis(response.data);
         },
-        error: (error) => {
+        error: (error: HttpErrorResponse) => {
           console.error('Errore caricamento anime:', error);
           this.animeDetails = null;
+          this.loadError = error?.status === 404 ? 'not-found' : 'unavailable';
         },
       });
   }
@@ -494,14 +507,22 @@ export class AnimeDetailsComponent implements OnInit, OnDestroy {
   }
 
   private removeAnimeFromDatabase(previousState: AnimeState): void {
+    const removed = this.userAnimeData;
+    const animeId = this.animeId;
     this.userAnimeService
-      .removeAnime(this.animeId)
+      .removeAnime(animeId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
           this.initializeDefaultState();
-          this.userList.setStatus(this.animeId, null);
-          this.toastService.show('Rimosso dalla tua lista', 'success');
+          this.userList.setStatus(animeId, null);
+          this.toastService.show(
+            'Rimosso dalla tua lista',
+            'success',
+            removed
+              ? { label: 'Annulla', run: () => this.restoreRemovedAnime(removed) }
+              : undefined,
+          );
           this.cdr.markForCheck();
         },
         error: (error) => {
@@ -511,6 +532,66 @@ export class AnimeDetailsComponent implements OnInit, OnDestroy {
           this.cdr.markForCheck();
         },
       });
+  }
+
+  /**
+   * "Annulla" dopo "Non in lista": rimette stato, episodi, voto, preferito ed
+   * evidenza, una richiesta dopo l'altra (il backend non ha un ripristino unico).
+   * L'ordine in evidenza non si recupera: l'anime torna in fondo.
+   */
+  private restoreRemovedAnime(removed: UserAnime): void {
+    const animeId = removed.animeId;
+    const steps: Observable<UserAnime>[] = [
+      this.userAnimeService.updateAnimeStatus(animeId, removed.status),
+    ];
+    if (removed.episodesWatched > 0) {
+      steps.push(this.userAnimeService.updateEpisodesWatched(animeId, removed.episodesWatched));
+    }
+    if (removed.rating > 0) {
+      steps.push(this.userAnimeService.updateRating(animeId, removed.rating));
+    }
+    if (removed.isFavorite) steps.push(this.userAnimeService.toggleFavorite(animeId));
+    if (removed.inEvidenza) steps.push(this.userAnimeService.toggleInEvidenza(animeId));
+
+    // Niente takeUntil: il ripristino va concluso anche se nel frattempo si lascia la scheda
+    concat(...steps)
+      .pipe(last())
+      .subscribe({
+        next: (restored) => {
+          this.userList.setStatus(animeId, restored.status as ListStatus);
+          if (this.isShowing(animeId)) {
+            this.mapUserDataToLocalState(restored);
+            this.cdr.markForCheck();
+          }
+          this.toastService.show('Rimesso nella tua lista', 'success');
+        },
+        error: (error) => {
+          console.error('Errore nel ripristino:', error);
+          if (this.isShowing(animeId)) this.loadUserAnimeData();
+          this.toastService.show(
+            "Non sono riuscito a rimetterlo nella lista com'era. Controlla la scheda.",
+            'error',
+          );
+        },
+      });
+  }
+
+  /** La scheda è ancora aperta su questo anime (non chiusa, non passata a un altro) */
+  private isShowing(animeId: number): boolean {
+    return !this.destroyed && animeId === this.animeId;
+  }
+
+  /** "Annulla" dopo "Azzera": rimette gli episodi di prima, anche a scheda chiusa */
+  private undoEpisodesReset(animeId: number, previous: number): void {
+    if (this.isShowing(animeId)) {
+      this.onEpisodesUpdated(previous);
+      return;
+    }
+    this.userAnimeService.updateEpisodesWatched(animeId, previous).subscribe({
+      next: () => this.toastService.show(`Episodi rimessi a ${previous}`, 'success'),
+      error: () =>
+        this.toastService.show('Non sono riuscito a rimettere gli episodi. Riprova.', 'error'),
+    });
   }
 
   onEpisodesUpdated(episodes: number): void {
@@ -530,6 +611,9 @@ export class AnimeDetailsComponent implements OnInit, OnDestroy {
     if (!this.userAnimeData && this.animeState === 'non visto') {
       this.onStateChanged('in visione');
     }
+    // Episodi salvati prima di questo cambio: servono ad "Annulla" dopo un azzeramento
+    const previous = this.userAnimeData?.episodesWatched ?? 0;
+    const animeId = this.animeId;
 
     this.episodesSaveStatus = 'saving';
     this.userAnimeService
@@ -539,6 +623,13 @@ export class AnimeDetailsComponent implements OnInit, OnDestroy {
         next: (response) => {
           this.userAnimeData = response;
           this.episodesSaveStatus = 'saved';
+          if (episodes === 0 && previous > 0) {
+            // L'unico salvataggio episodi con un toast: azzerare si fa con un tocco
+            this.toastService.show('Progresso azzerato', 'info', {
+              label: 'Annulla',
+              run: () => this.undoEpisodesReset(animeId, previous),
+            });
+          }
           this.cdr.markForCheck();
         },
         error: (error) => {

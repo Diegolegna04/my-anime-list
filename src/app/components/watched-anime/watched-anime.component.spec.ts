@@ -140,4 +140,46 @@ describe('WatchedAnimeComponent', () => {
     expect(component.isLoading).toBe(false);
     expect(fixture.nativeElement.textContent).toContain('Luca non risulta tra i tuoi amici');
   });
+  const STATUSES = ['completed', 'watching', 'plan_to_watch', 'on_hold', 'dropped'];
+  const down = { status: 503, statusText: 'Service Unavailable' };
+
+  it('se la lista non arriva lo dice, invece di mostrarla vuota, e "Riprova" la richiede', async () => {
+    await setup();
+    http.expectOne('/api/user-anime/library').flush({}, down);
+    for (const status of STATUSES)
+      http.expectOne(`/api/user-anime/status/${status}`).flush({}, down);
+    fixture.detectChanges();
+
+    expect(component.loadError).toBe(true);
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Non riusciamo a caricare la tua lista');
+    expect(text).not.toContain('Inizia ad aggiungere anime');
+
+    const retry = [...fixture.nativeElement.querySelectorAll('button')].find((b: HTMLElement) =>
+      b.textContent?.includes('Riprova'),
+    ) as HTMLButtonElement;
+    retry.click();
+    http.expectOne('/api/user-anime/library').flush([]);
+    fixture.detectChanges();
+
+    expect(component.loadError).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('Inizia ad aggiungere anime');
+  });
+
+  it('se arriva solo una parte degli stati mostra quelli e avvisa che la lista è incompleta', async () => {
+    await setup();
+    http.expectOne('/api/user-anime/library').flush({}, down);
+    for (const status of STATUSES) {
+      const req = http.expectOne(`/api/user-anime/status/${status}`);
+      if (status === 'watching') req.flush([{ animeId: 7, episodesWatched: 2 }]);
+      else req.flush({}, down);
+    }
+    http.expectOne('/api/anime-proxy/anime/7').flush({ data: summary(7, 'Solo') });
+    fixture.detectChanges();
+
+    expect(component.loadError).toBe(false);
+    expect(component.partialError).toBe(true);
+    expect(component.filteredAnime.length).toBe(1);
+    expect(fixture.nativeElement.textContent).toContain('Una parte della tua lista non è arrivata');
+  });
 });

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -13,7 +13,7 @@ import { ToastService } from '../services/toast.service';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './reset-password.component.css',
 })
-export class ResetPasswordComponent implements OnInit {
+export class ResetPasswordComponent implements OnInit, OnDestroy {
   token: string | null = null;
   tokenMissing = false;
 
@@ -25,12 +25,19 @@ export class ResetPasswordComponent implements OnInit {
   success = false;
   errorMessage = '';
 
+  /** Ritorno automatico al login: si annulla se l'utente va altrove prima */
+  private redirectTimer?: ReturnType<typeof setTimeout>;
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private authService: AuthService,
     private toastService: ToastService,
   ) {}
+
+  ngOnDestroy(): void {
+    clearTimeout(this.redirectTimer);
+  }
 
   ngOnInit(): void {
     this.token = this.route.snapshot.queryParamMap.get('token');
@@ -56,7 +63,7 @@ export class ResetPasswordComponent implements OnInit {
         this.isLoading = false;
         this.success = true;
         this.toastService.show('Password reimpostata con successo!', 'success');
-        setTimeout(() => this.router.navigate(['/register-login']), 2000);
+        this.redirectTimer = setTimeout(() => this.router.navigate(['/register-login']), 2000);
       },
       error: (err: any) => {
         this.isLoading = false;

@@ -156,5 +156,44 @@
       >
       </app-recommended-anime-sidebar>
     </div>
+  } @else if (loadError === 'not-found') {
+    <section class="panel">
+      <div class="state state-error" role="alert">
+        <span class="state-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+        <h1 class="state-title">Questo anime non esiste</h1>
+        <p class="state-text">
+          Il link potrebbe essere sbagliato, oppure l'anime è stato tolto da MyAnimeList.
+        </p>
+        <div class="state-actions">
+          <a routerLink="/" class="btn btn-primary">
+            <i class="fas fa-home" aria-hidden="true"></i> Torna alla home
+          </a>
+          <a routerLink="/genres" class="btn btn-secondary">
+            <i class="fas fa-compass" aria-hidden="true"></i> Esplora i generi
+          </a>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <section class="panel">
+      <div class="state state-error" role="alert">
+        <span class="state-icon"
+          ><i class="fas fa-exclamation-triangle" aria-hidden="true"></i
+        ></span>
+        <h1 class="state-title">Non riusciamo a caricare questo anime</h1>
+        <p class="state-text">
+          Il servizio che fornisce i dati degli anime non risponde, oppure questo anime non esiste.
+          Se il link è giusto, di solito si risolve in pochi minuti.
+        </p>
+        <div class="state-actions">
+          <button type="button" class="btn btn-primary" (click)="retryLoad()">
+            <i class="fas fa-redo" aria-hidden="true"></i> Riprova
+          </button>
+          <a routerLink="/" class="btn btn-secondary">
+            <i class="fas fa-home" aria-hidden="true"></i> Torna alla home
+          </a>
+        </div>
+      </div>
+    </section>
   }
 </div>

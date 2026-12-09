@@ -44,6 +44,8 @@ export class AnimeSearchComponent implements OnInit, OnDestroy {
   selectedSortCriteria = 'score';
   titleLanguage: 'english' | 'original' = 'original';
   isLoading = false;
+  /** La ricerca non è arrivata (servizio giù): si dice, invece di "nessun risultato" */
+  searchError = false;
   loadingProgress = 0;
 
   private itemsPerPage = 25;
@@ -65,6 +67,7 @@ export class AnimeSearchComponent implements OnInit, OnDestroy {
       if (this.query) {
         this.performFullSearch(this.query);
       } else {
+        this.searchError = false;
         this.searchResults = [];
         this.displayedResults = [];
       }
@@ -73,6 +76,7 @@ export class AnimeSearchComponent implements OnInit, OnDestroy {
 
   performFullSearch(query: string): void {
     this.isLoading = true;
+    this.searchError = false;
     this.loadingProgress = 0;
     this.searchResults = [];
     this.displayedResults = [];
@@ -125,6 +129,9 @@ export class AnimeSearchComponent implements OnInit, OnDestroy {
         error: (error) => {
           console.error('Errore durante la ricerca:', error);
           this.isLoading = false;
+          // Gli errori delle pagine successive sono già assorbiti: qui è fallita la prima,
+          // quindi non ci sono risultati da mostrare. È un errore, non "nessun risultato"
+          this.searchError = true;
         },
       });
   }

@@ -8,7 +8,7 @@ import { ToastService } from '../services/toast.service';
 import { RandomAnimeComponent } from '../components/random-anime/random-anime.component';
 import { HeroSectionComponent } from './hero-section/hero-section.component';
 import { TopAnimeComponent } from './top-anime/top-anime.component';
-import { SeasonalAnimeComponent } from './seasonal-anime/seasonal-anime.component';
+import { SeasonalAnimeComponent, SeasonalStatus } from './seasonal-anime/seasonal-anime.component';
 import { GenresHomeComponent } from './genres-home/genres-home.component';
 
 @Component({
@@ -30,6 +30,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   seasonalAnimeList: any[] = [];
   /** Stagione mostrata in home: null finché non è stata decisa */
   activeSeason: SeasonRef | null = null;
+  /** Slider stagionale: segnaposto mentre carica, "Riprova" se la stagione non arriva */
+  seasonalStatus: SeasonalStatus = 'loading';
   isLoading = false;
   /** Prima pagina dei top anime fallita: la sezione mostra "Riprova" */
   topAnimeError = false;
@@ -83,9 +85,11 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   loadSeasonalAnime(): void {
-    this.seasonService.resolveActiveSeason().subscribe(({ season, list }) => {
+    this.seasonalStatus = 'loading';
+    this.seasonService.resolveActiveSeason().subscribe(({ season, list, failed }) => {
       this.activeSeason = season;
       this.seasonalAnimeList = sortSeasonalForHome(list);
+      this.seasonalStatus = failed ? 'error' : 'ready';
     });
   }
 
