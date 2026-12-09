@@ -53,7 +53,7 @@ describe('WatchedAnimeComponent', () => {
       { animeId: 4, status: 'watching', episodesWatched: 0, anime: null },
     ]);
 
-    expect(component.isLoading).toBeFalse();
+    expect(component.isLoading).toBe(false);
     expect(component.filteredAnime.map((a) => a.details.data.title)).toEqual(['Alfa', 'Beta']);
     expect(component.pendingDetails).toBe(1);
 
@@ -76,14 +76,14 @@ describe('WatchedAnimeComponent', () => {
         .flush(status === 'watching' ? [{ animeId: 7, episodesWatched: 2 }] : []);
     }
 
-    expect(component.isLoading).toBeFalse();
+    expect(component.isLoading).toBe(false);
     http.expectOne('/api/anime-proxy/anime/7').flush({ data: summary(7, 'Solo') });
     expect(component.filteredAnime.map((a) => a.details.data.title)).toEqual(['Solo']);
   });
 
   it('sulla rotta di un amico mostra la sua lista e le sue statistiche', async () => {
     await setup({ username: 'Sara' });
-    expect(component.isFriendView).toBeTrue();
+    expect(component.isFriendView).toBe(true);
 
     http.expectOne('/api/friends/Sara/stats').flush({
       watchedCount: 4,
@@ -136,8 +136,8 @@ describe('WatchedAnimeComponent', () => {
       .flush({ error: 'Non risulta tra i tuoi amici' }, { status: 404, statusText: 'Not Found' });
     fixture.detectChanges();
 
-    expect(component.friendNotFound).toBeTrue();
-    expect(component.isLoading).toBeFalse();
+    expect(component.friendNotFound).toBe(true);
+    expect(component.isLoading).toBe(false);
     expect(fixture.nativeElement.textContent).toContain('Luca non risulta tra i tuoi amici');
   });
 });

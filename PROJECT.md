@@ -6,7 +6,7 @@ Client Angular del clone di MyAnimeList. Consuma il backend Quarkus (repo sorell
 
 - Angular 22 (standalone components, signals, RxJS) — vedi `package.json`, dipendenze `@angular/*` `^22.3.2`
 - `@angular/cdk` (drag & drop nella pagina profilo)
-- Test: Karma + Jasmine
+- Test: Vitest (jsdom) con il builder `@angular/build:unit-test`
 
 ## Struttura
 
@@ -54,7 +54,7 @@ src/app/
 
 ## Stato dei test
 
-~95 specs Jasmine (Karma): servizi `AnimeService`, `AuthService`, `GenreService`, `SeasonService`, utilità anime, `auth.guard`, e componenti tra cui `login-register`, `profile`, `watched-anime`, `forgot-password`, home (hero, top, seasonal, generi), `genres`, random/seasonal page, dettagli anime (rating, episodi, preferiti, news, sidebar, info card, state manager), toast. Senza spec: `userAnimeService`, `friend.service`, `header`, `search-suggest`, `friends-panel`.
+~183 specs Vitest (jsdom): servizi `AnimeService`, `AuthService`, `GenreService`, `SeasonService`, utilità anime, `auth.guard`, e componenti tra cui `login-register`, `profile`, `watched-anime`, `forgot-password`, home (hero, top, seasonal, generi), `genres`, random/seasonal page, dettagli anime (rating, episodi, preferiti, news, sidebar, info card, state manager), toast. Senza spec: `userAnimeService`, `friend.service`, `header`, `search-suggest`, `friends-panel`.
 
 ## Comandi
 
@@ -62,7 +62,7 @@ src/app/
 npm install
 npm start                                    # http://localhost:4200, /api proxato su Railway (proxy.conf.json)
 npm run build                                # output in dist/my-anime-list/browser
-npx ng test --watch=false --browsers=ChromeHeadless
+npx ng test --watch=false
 npm run lint                                 # ESLint; npm run format / format:check per Prettier
 vercel --prod                                # deploy (da CLI, niente integrazione Git)
 ```

@@ -132,7 +132,7 @@ Open `http://localhost:4200`. The app hot-reloads on file changes.
 ### Tests, lint and production build
 
 ```bash
-npx ng test --watch=false --browsers=ChromeHeadless
+npx ng test --watch=false
 npm run lint            # ESLint
 npm run format:check    # Prettier (npm run format to fix)
 npm run build

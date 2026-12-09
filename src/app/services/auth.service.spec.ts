@@ -24,7 +24,7 @@ describe('AuthService - logout', () => {
     service = TestBed.inject(AuthService);
     httpMock = TestBed.inject(HttpTestingController);
     router = TestBed.inject(Router);
-    spyOn(router, 'navigate').and.resolveTo(true);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
   });
 
   afterEach(() => {
@@ -36,7 +36,7 @@ describe('AuthService - logout', () => {
     service.onLogout();
     httpMock.expectOne('/api/auth/logout').flush({});
 
-    expect(await firstValueFrom(service.accessoEffettuato$)).toBeFalse();
+    expect(await firstValueFrom(service.accessoEffettuato$)).toBe(false);
     expect(localStorage.getItem('username')).toBeNull();
   });
 
@@ -44,7 +44,7 @@ describe('AuthService - logout', () => {
     service.onLogout();
     httpMock.expectOne('/api/auth/logout').flush({}, { status: 502, statusText: 'Bad Gateway' });
 
-    expect(await firstValueFrom(service.accessoEffettuato$)).toBeFalse();
+    expect(await firstValueFrom(service.accessoEffettuato$)).toBe(false);
     expect(localStorage.getItem('accessoEffettuato')).toBeNull();
     expect(localStorage.getItem('userData')).toBeNull();
     expect(router.navigate).toHaveBeenCalledWith(['/']);
@@ -55,11 +55,11 @@ describe('AuthService - logout', () => {
     const req = httpMock.expectOne('/api/user/delete');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ currentPassword: 'segreta1' });
-    expect(req.request.withCredentials).toBeTrue();
+    expect(req.request.withCredentials).toBe(true);
     req.flush({ message: 'Account eliminato' });
     await deleting;
 
-    expect(await firstValueFrom(service.accessoEffettuato$)).toBeFalse();
+    expect(await firstValueFrom(service.accessoEffettuato$)).toBe(false);
     expect(localStorage.getItem('userData')).toBeNull();
     expect(router.navigate).toHaveBeenCalledWith(['/']);
   });
@@ -69,9 +69,9 @@ describe('AuthService - logout', () => {
     httpMock
       .expectOne('/api/user/delete')
       .flush({ error: 'Password attuale errata' }, { status: 403, statusText: 'Forbidden' });
-    await expectAsync(deleting).toBeRejected();
+    await expect(deleting).rejects.toThrow();
 
-    expect(await firstValueFrom(service.accessoEffettuato$)).toBeTrue();
+    expect(await firstValueFrom(service.accessoEffettuato$)).toBe(true);
     expect(localStorage.getItem('userData')).not.toBeNull();
   });
 
@@ -112,14 +112,14 @@ describe('AuthService - login e registrazione', () => {
       password: 'segreta',
       rememberMe: true,
     });
-    expect(req.request.withCredentials).toBeTrue();
+    expect(req.request.withCredentials).toBe(true);
     req.flush({ username: 'mario', email: 'mario@example.com' });
 
     expect(result).toEqual({ username: 'mario', email: 'mario@example.com' });
     expect(localStorage.getItem('username')).toBe('mario');
     expect(localStorage.getItem('email')).toBe('mario@example.com');
     expect(localStorage.getItem('accessoEffettuato')).toBe('true');
-    expect(await firstValueFrom(service.accessoEffettuato$)).toBeTrue();
+    expect(await firstValueFrom(service.accessoEffettuato$)).toBe(true);
 
     // notifyLogin() recupera il profilo
     const profile = httpMock.expectOne('/api/auth/profile');
@@ -139,7 +139,7 @@ describe('AuthService - login e registrazione', () => {
 
     expect(status).toBe(401);
     expect(localStorage.length).toBe(0);
-    expect(await firstValueFrom(service.accessoEffettuato$)).toBeFalse();
+    expect(await firstValueFrom(service.accessoEffettuato$)).toBe(false);
     httpMock.expectNone('/api/auth/profile');
   });
 
@@ -154,7 +154,7 @@ describe('AuthService - login e registrazione', () => {
       email: 'mario@example.com',
       password: 'segreta',
     });
-    expect(req.request.withCredentials).toBeTrue();
+    expect(req.request.withCredentials).toBe(true);
     req.flush({ message: 'ok' });
 
     expect(result).toEqual({ message: 'ok' });
@@ -181,7 +181,7 @@ describe('Route del profilo', () => {
     // profilo, libreria, preferiti, lista di un amico
     expect(profileRoutes.length).toBe(4);
     for (const route of profileRoutes) {
-      expect(route.canActivate).withContext(route.path!).toContain(authGuard);
+      expect(route.canActivate, route.path!).toContain(authGuard);
     }
   });
 });

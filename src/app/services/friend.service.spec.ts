@@ -23,7 +23,7 @@ describe('FriendService', () => {
     service.getOverview().subscribe((o) => (overview = o));
     const req = httpMock.expectOne('/api/friends');
     expect(req.request.method).toBe('GET');
-    expect(req.request.withCredentials).toBeTrue();
+    expect(req.request.withCredentials).toBe(true);
     const body = {
       friends: [{ id: 'f1', username: 'Sara', since: null }],
       incoming: [],
@@ -39,7 +39,7 @@ describe('FriendService', () => {
     const req = httpMock.expectOne('/api/friends/requests');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ username: 'Sara' });
-    expect(req.request.withCredentials).toBeTrue();
+    expect(req.request.withCredentials).toBe(true);
     req.flush({ id: 'r1', username: 'Sara', createdAt: null });
   });
 
@@ -47,7 +47,7 @@ describe('FriendService', () => {
     service.accept('abc123').subscribe();
     const req = httpMock.expectOne('/api/friends/requests/abc123/accept');
     expect(req.request.method).toBe('PUT');
-    expect(req.request.withCredentials).toBeTrue();
+    expect(req.request.withCredentials).toBe(true);
     req.flush(null);
   });
 
@@ -55,7 +55,7 @@ describe('FriendService', () => {
     service.remove('abc123').subscribe();
     const req = httpMock.expectOne('/api/friends/abc123');
     expect(req.request.method).toBe('DELETE');
-    expect(req.request.withCredentials).toBeTrue();
+    expect(req.request.withCredentials).toBe(true);
     req.flush(null);
   });
 
@@ -67,9 +67,9 @@ describe('FriendService', () => {
     const library = httpMock.expectOne('/api/friends/Mario%20Rossi%2F2/library');
     const stats = httpMock.expectOne('/api/friends/Mario%20Rossi%2F2/stats');
     const genres = httpMock.expectOne('/api/friends/Mario%20Rossi%2F2/genre-stats');
-    expect(library.request.withCredentials).toBeTrue();
-    expect(stats.request.withCredentials).toBeTrue();
-    expect(genres.request.withCredentials).toBeTrue();
+    expect(library.request.withCredentials).toBe(true);
+    expect(stats.request.withCredentials).toBe(true);
+    expect(genres.request.withCredentials).toBe(true);
     library.flush([]);
     stats.flush({});
     genres.flush({ counted: 0, missing: 0, genres: [] });

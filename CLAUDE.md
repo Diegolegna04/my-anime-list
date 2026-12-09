@@ -10,7 +10,7 @@ Architettura, autenticazione e integrazione col backend: `PROJECT.md`. Sistema v
 - CSS puro per componente (`*.component.css`); token e classi globali in `src/styles.css`. Niente Tailwind, niente SCSS.
 - Icone: Font Awesome 6.0.0-beta3 da CDN (`src/index.html`). Nessun webfont: il testo usa `--font-sans` (oggi solo `sans-serif`).
 - `@angular/cdk` (drag & drop nel profilo).
-- Test: Karma + Jasmine (~172 specs: servizi core, login-register, profile, watched-anime, header, anteprima di ricerca e molti componenti). Gli spec dei servizi HTTP controllano il contratto col backend (metodo, percorso, corpo, `withCredentials`).
+- Test: Vitest con jsdom, tramite il builder `@angular/build:unit-test` (~183 specs, nessun browser da avviare: servizi core, login-register, profile, watched-anime, header, anteprima di ricerca e molti componenti). Gli spec dei servizi HTTP controllano il contratto col backend (metodo, percorso, corpo, `withCredentials`). API di Vitest (`vi.fn()`, `vi.spyOn()`, `vi.useFakeTimers()` + `await vi.advanceTimersByTimeAsync()`), non Jasmine; niente `fakeAsync`/`tick`, che in Vitest non hanno la ProxyZone. jsdom non calcola il layout: dove conta la visibilità di un elemento (per esempio `cdkTrapFocus`) va simulata nel test.
 - Lint: ESLint (`angular-eslint`, `eslint.config.js`); formato: Prettier (`.prettierrc.json`).
 
 ## Comandi
@@ -18,7 +18,7 @@ Architettura, autenticazione e integrazione col backend: `PROJECT.md`. Sistema v
 ```bash
 npm start                                   # http://localhost:4200, /api proxato da proxy.conf.json
 npm run build                               # build di produzione + typecheck (dist/my-anime-list/browser)
-npx ng test --watch=false --browsers=ChromeHeadless
+npx ng test --watch=false
 npm run lint                                # ESLint: gli errori bloccano, gli avvisi (`any`, `prefer-inject`) no
 npm run format                              # Prettier su tutto il repo; `npm run format:check` per controllare
 vercel --prod                               # deploy: solo da CLI (niente integrazione Git); vedi README

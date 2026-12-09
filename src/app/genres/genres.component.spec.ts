@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -19,11 +20,13 @@ describe('GenresComponent', () => {
 
   let fixture: ComponentFixture<GenresComponent>;
   let component: GenresComponent;
-  let genreService: jasmine.SpyObj<GenreService>;
+  let genreService: Pick<MockedObject<GenreService>, 'getAllGenres'>;
 
   beforeEach(async () => {
-    genreService = jasmine.createSpyObj<GenreService>('GenreService', ['getAllGenres']);
-    genreService.getAllGenres.and.returnValue(of(genres));
+    genreService = {
+      getAllGenres: vi.fn().mockName('GenreService.getAllGenres'),
+    };
+    genreService.getAllGenres.mockReturnValue(of(genres));
 
     await TestBed.configureTestingModule({
       imports: [GenresComponent],
@@ -82,7 +85,7 @@ describe('GenresComponent', () => {
   });
 
   it("se il caricamento fallisce mostra l'errore e permette di riprovare", () => {
-    genreService.getAllGenres.and.returnValue(throwError(() => new Error('504')));
+    genreService.getAllGenres.mockReturnValue(throwError(() => new Error('504')));
     component.loadGenres();
     fixture.detectChanges();
 

@@ -124,7 +124,7 @@ describe('UserAnimeService', () => {
       c.call(service).subscribe();
       const req = httpMock.expectOne(c.url);
       expect(req.request.method).toBe(c.method);
-      expect(req.request.withCredentials).toBeTrue();
+      expect(req.request.withCredentials).toBe(true);
       if (c.body !== undefined) expect(req.request.body).toEqual(c.body);
       req.flush({});
     });

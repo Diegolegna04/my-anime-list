@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { throwError } from 'rxjs';
@@ -8,10 +9,12 @@ import { AuthService } from '../services/auth.service';
 describe('ForgotPasswordComponent', () => {
   let fixture: ComponentFixture<ForgotPasswordComponent>;
   let component: ForgotPasswordComponent;
-  let authService: jasmine.SpyObj<AuthService>;
+  let authService: Pick<MockedObject<AuthService>, 'forgotPassword'>;
 
   beforeEach(async () => {
-    authService = jasmine.createSpyObj<AuthService>('AuthService', ['forgotPassword']);
+    authService = {
+      forgotPassword: vi.fn().mockName('AuthService.forgotPassword'),
+    };
     await TestBed.configureTestingModule({
       imports: [ForgotPasswordComponent],
       providers: [provideRouter([]), { provide: AuthService, useValue: authService }],
@@ -22,7 +25,7 @@ describe('ForgotPasswordComponent', () => {
   });
 
   it('con troppi tentativi mostra il messaggio del server e resta sul form', () => {
-    authService.forgotPassword.and.returnValue(
+    authService.forgotPassword.mockReturnValue(
       throwError(() => ({
         status: 429,
         error: { error: 'Troppi tentativi. Riprova tra 60 minuti.' },
@@ -32,16 +35,16 @@ describe('ForgotPasswordComponent', () => {
     component.onSubmit();
     fixture.detectChanges();
 
-    expect(component.submitted).toBeFalse();
+    expect(component.submitted).toBe(false);
     expect(fixture.nativeElement.textContent).toContain('Troppi tentativi. Riprova tra 60 minuti.');
   });
 
   it("con altri errori mostra la conferma generica (non rivela se l'email esiste)", () => {
-    authService.forgotPassword.and.returnValue(throwError(() => ({ status: 500 })));
+    authService.forgotPassword.mockReturnValue(throwError(() => ({ status: 500 })));
 
     component.onSubmit();
 
-    expect(component.submitted).toBeTrue();
+    expect(component.submitted).toBe(true);
     expect(component.errorMessage).toBe('');
   });
 });

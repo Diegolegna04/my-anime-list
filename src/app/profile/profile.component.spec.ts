@@ -1,3 +1,5 @@
+import type { MockedObject } from 'vitest';
+import { InteractivityChecker } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withXhr } from '@angular/common/http';
@@ -10,10 +12,12 @@ describe('ProfileComponent - saveSettings', () => {
   let component: ProfileComponent;
   let fixture: ComponentFixture<ProfileComponent>;
   let httpMock: HttpTestingController;
-  let toast: jasmine.SpyObj<ToastService>;
+  let toast: Pick<MockedObject<ToastService>, 'show'>;
 
   beforeEach(async () => {
-    toast = jasmine.createSpyObj<ToastService>('ToastService', ['show']);
+    toast = {
+      show: vi.fn().mockName('ToastService.show'),
+    };
 
     await TestBed.configureTestingModule({
       imports: [ProfileComponent],
@@ -124,7 +128,7 @@ describe('ProfileComponent - saveSettings', () => {
     it('senza modifiche Esc chiude subito', () => {
       component.openSettings();
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-      expect(component.showOverlay).toBeFalse();
+      expect(component.showOverlay).toBe(false);
     });
 
     it('con modifiche Esc chiede conferma e tiene i dati', () => {
@@ -133,8 +137,8 @@ describe('ProfileComponent - saveSettings', () => {
 
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 
-      expect(component.showOverlay).toBeTrue();
-      expect(component.confirmDiscard).toBeTrue();
+      expect(component.showOverlay).toBe(true);
+      expect(component.confirmDiscard).toBe(true);
       expect(component.settingsData.newPassword).toBe('non-salvata');
     });
 
@@ -145,8 +149,8 @@ describe('ProfileComponent - saveSettings', () => {
 
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 
-      expect(component.confirmDiscard).toBeFalse();
-      expect(component.showOverlay).toBeTrue();
+      expect(component.confirmDiscard).toBe(false);
+      expect(component.showOverlay).toBe(true);
       expect(component.settingsData.username).toBe('altro-nome');
     });
 
@@ -160,8 +164,8 @@ describe('ProfileComponent - saveSettings', () => {
 
       component.discardChanges();
 
-      expect(component.showOverlay).toBeFalse();
-      expect(component.confirmDiscard).toBeFalse();
+      expect(component.showOverlay).toBe(false);
+      expect(component.confirmDiscard).toBe(false);
       expect(component.settingsData.username).toBe('diego');
       expect(component.settingsData.email).toBe('diego@example.com');
     });
@@ -170,8 +174,8 @@ describe('ProfileComponent - saveSettings', () => {
       component.openOverlay();
       component.pendingProfileImage = 'data:image/jpeg;base64,xxx';
       component.requestClose();
-      expect(component.confirmDiscard).toBeTrue();
-      expect(component.showOverlay).toBeTrue();
+      expect(component.confirmDiscard).toBe(true);
+      expect(component.showOverlay).toBe(true);
     });
   });
 
@@ -191,14 +195,14 @@ describe('ProfileComponent - saveSettings', () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
 
-    expect(component.showOverlay).toBeFalse();
+    expect(component.showOverlay).toBe(false);
     expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
     // Pannello amici della pagina: non interessa qui
     httpMock.match('/api/friends').forEach((req) => req.flush([]));
   });
 
   it('Esc a dialog chiuso non tocca i dati', () => {
-    const close = spyOn(component, 'closeOverlay');
+    const close = vi.spyOn(component, 'closeOverlay').mockReturnValue(undefined);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(close).not.toHaveBeenCalled();
   });
@@ -254,7 +258,7 @@ describe('ProfileComponent - saveSettings', () => {
         'Account eliminato. Ci dispiace vederti andare via.',
         'success',
       );
-      expect(component.showOverlay).toBeFalse();
+      expect(component.showOverlay).toBe(false);
     });
 
     it('con la password sbagliata resta aperto e lo dice', async () => {
@@ -266,19 +270,19 @@ describe('ProfileComponent - saveSettings', () => {
       await deleting;
 
       expect(toast.show).toHaveBeenCalledWith('Password attuale errata.', 'error');
-      expect(component.showDeleteAccount).toBeTrue();
-      expect(component.showOverlay).toBeTrue();
+      expect(component.showDeleteAccount).toBe(true);
+      expect(component.showOverlay).toBe(true);
     });
 
     it('Esc chiude prima il pannello di eliminazione, poi il dialog', () => {
       component.deletePassword = 'scritta-a-meta';
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-      expect(component.showDeleteAccount).toBeFalse();
+      expect(component.showDeleteAccount).toBe(false);
       expect(component.deletePassword).toBe('');
-      expect(component.showOverlay).toBeTrue();
+      expect(component.showOverlay).toBe(true);
 
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-      expect(component.showOverlay).toBeFalse();
+      expect(component.showOverlay).toBe(false);
     });
   });
 
@@ -289,6 +293,9 @@ describe('ProfileComponent - saveSettings', () => {
     httpMock.expectOne('/api/user-anime/evidenza').flush([]);
     await fixture.whenStable();
 
+    // jsdom non calcola il layout: per la CDK ogni elemento ha dimensione zero,
+    // quindi è "invisibile" e cdkTrapFocus non troverebbe nulla da mettere a fuoco.
+    vi.spyOn(TestBed.inject(InteractivityChecker), 'isVisible').mockReturnValue(true);
     component.openSettings();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -324,7 +331,7 @@ describe('ProfileComponent - generi preferiti', () => {
     expect(component.genreStatsState).toBe('loading');
 
     const req = httpMock.expectOne('/api/user-anime/genre-stats');
-    expect(req.request.withCredentials).toBeTrue();
+    expect(req.request.withCredentials).toBe(true);
     const stats = {
       counted: 2,
       missing: 0,
@@ -337,7 +344,7 @@ describe('ProfileComponent - generi preferiti', () => {
   });
 
   it('se il backend non risponde segna solo i generi come errore', () => {
-    spyOn(console, 'error');
+    vi.spyOn(console, 'error').mockReturnValue(undefined);
     component.loadGenreStats();
 
     httpMock

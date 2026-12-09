@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import type { Mock } from 'vitest';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 
@@ -9,22 +10,39 @@ import { ThemeService } from '../services/theme.service';
 import { UserListService } from '../services/user-list.service';
 
 describe('HeaderComponent', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   let fixture: ComponentFixture<HeaderComponent>;
   let header: HeaderComponent;
   let router: Router;
-  let searchPreview: jasmine.Spy;
+  let searchPreview: Mock;
   let loggedIn$: BehaviorSubject<boolean>;
-  let userData$: BehaviorSubject<{ username?: string; profileImage?: string } | null>;
-  let authStub: { onLogout: jasmine.Spy };
+  let userData$: BehaviorSubject<{
+    username?: string;
+    profileImage?: string;
+  } | null>;
+  let authStub: {
+    onLogout: Mock;
+  };
 
   const naruto = { mal_id: 20, title: 'Naruto' };
   const boruto = { mal_id: 34566, title: 'Boruto' };
 
   beforeEach(() => {
     loggedIn$ = new BehaviorSubject(false);
-    userData$ = new BehaviorSubject<{ username?: string; profileImage?: string } | null>(null);
-    searchPreview = jasmine.createSpy('searchPreview').and.returnValue(of([naruto, boruto]));
-    authStub = { onLogout: jasmine.createSpy('onLogout') };
+    userData$ = new BehaviorSubject<{
+      username?: string;
+      profileImage?: string;
+    } | null>(null);
+    searchPreview = vi
+      .fn()
+      .mockName('searchPreview')
+      .mockReturnValue(of([naruto, boruto]));
+    authStub = { onLogout: vi.fn().mockName('onLogout') };
 
     TestBed.configureTestingModule({
       imports: [HeaderComponent],
@@ -39,7 +57,7 @@ describe('HeaderComponent', () => {
           provide: ThemeService,
           useValue: {
             getCurrentTheme: () => 'dark',
-            toggleTheme: jasmine.createSpy('toggleTheme'),
+            toggleTheme: vi.fn().mockName('toggleTheme'),
           },
         },
         { provide: UserListService, useValue: { statusOf: () => null } },
@@ -48,7 +66,7 @@ describe('HeaderComponent', () => {
     fixture = TestBed.createComponent(HeaderComponent);
     header = fixture.componentInstance;
     router = TestBed.inject(Router);
-    spyOn(router, 'navigate').and.resolveTo(true);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
     fixture.detectChanges();
   });
 
@@ -59,74 +77,78 @@ describe('HeaderComponent', () => {
   });
 
   /** Una battuta nel campo, poi la pausa dopo la quale parte l'anteprima */
-  function type(value: string, wait = 350): void {
+  async function type(value: string, wait = 350): Promise<void> {
     header.onQueryChange(value);
-    tick(wait);
+    await vi.advanceTimersByTimeAsync(wait);
   }
 
   const key = (k: string) => new KeyboardEvent('keydown', { key: k, cancelable: true });
 
   describe('anteprima della ricerca', () => {
-    it('non cerca con meno di 3 lettere', fakeAsync(() => {
-      type('na');
+    it('non cerca con meno di 3 lettere', async () => {
+      await type('na');
       expect(searchPreview).not.toHaveBeenCalled();
-      expect(header.suggestOpen).toBeFalse();
-    }));
+      expect(header.suggestOpen).toBe(false);
+    });
 
-    it('cerca una volta sola, dopo una pausa nella scrittura, con la parola senza spazi', fakeAsync(() => {
+    it('cerca una volta sola, dopo una pausa nella scrittura, con la parola senza spazi', async () => {
       header.onQueryChange('nar');
-      tick(200);
+      await vi.advanceTimersByTimeAsync(200);
       header.onQueryChange('naru ');
-      tick(349);
+      await vi.advanceTimersByTimeAsync(349);
       expect(searchPreview).not.toHaveBeenCalled();
 
-      tick(1);
-      expect(searchPreview).toHaveBeenCalledOnceWith('naru');
-      expect(header.suggestOpen).toBeTrue();
-      expect(header.suggestLoading).toBeFalse();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(searchPreview).toHaveBeenCalledTimes(1);
+      expect(searchPreview).toHaveBeenCalledWith('naru');
+      expect(header.suggestOpen).toBe(true);
+      expect(header.suggestLoading).toBe(false);
       expect(header.suggestions).toEqual([naruto, boruto]);
-    }));
+    });
 
-    it('ignora una risposta arrivata dopo che la parola è cambiata', fakeAsync(() => {
+    it('ignora una risposta arrivata dopo che la parola è cambiata', async () => {
       const slow = new Subject<unknown[]>();
-      searchPreview.and.returnValue(slow);
-      type('naruto');
+      searchPreview.mockReturnValue(slow);
+      await type('naruto');
       header.query = 'bleach'; // l'utente ha già scritto altro (risposta non ancora arrivata)
 
       slow.next([naruto]);
       slow.complete();
 
       expect(header.suggestions).toEqual([]);
-    }));
+    });
 
-    it('se la ricerca fallisce mostra "nessun risultato" invece di restare in caricamento', fakeAsync(() => {
-      searchPreview.and.returnValue(throwError(() => new Error('503')));
-      type('naruto');
+    it('se la ricerca fallisce mostra "nessun risultato" invece di restare in caricamento', async () => {
+      searchPreview.mockReturnValue(throwError(() => new Error('503')));
+      await type('naruto');
 
-      expect(header.suggestOpen).toBeTrue();
-      expect(header.suggestLoading).toBeFalse();
+      expect(header.suggestOpen).toBe(true);
+      expect(header.suggestLoading).toBe(false);
       expect(header.suggestions).toEqual([]);
-    }));
+    });
 
-    it('cancellando sotto le 3 lettere si chiude', fakeAsync(() => {
-      type('naruto');
+    it('cancellando sotto le 3 lettere si chiude', async () => {
+      await type('naruto');
       header.onQueryChange('na');
-      expect(header.suggestOpen).toBeFalse();
-      tick(350);
-    }));
+      expect(header.suggestOpen).toBe(false);
+      await vi.advanceTimersByTimeAsync(350);
+    });
 
-    it('tornando sul campo con la stessa parola si riapre senza cercare di nuovo', fakeAsync(() => {
-      type('naruto');
+    it('tornando sul campo con la stessa parola si riapre senza cercare di nuovo', async () => {
+      await type('naruto');
       header.closeSuggestions();
       header.onSearchFocus();
 
-      expect(header.suggestOpen).toBeTrue();
+      expect(header.suggestOpen).toBe(true);
       expect(searchPreview).toHaveBeenCalledTimes(1);
-    }));
+    });
   });
 
   describe('tastiera sulla barra di ricerca', () => {
-    beforeEach(fakeAsync(() => type('naruto')));
+    beforeEach(async () => {
+      await type('naruto');
+      await vi.runOnlyPendingTimersAsync();
+    });
 
     it('le frecce scorrono i risultati, anche in giro', () => {
       header.onSearchKeydown(key('ArrowDown'));
@@ -144,34 +166,34 @@ describe('HeaderComponent', () => {
       const enter = key('Enter');
       header.onSearchKeydown(enter);
 
-      expect(enter.defaultPrevented).toBeTrue();
+      expect(enter.defaultPrevented).toBe(true);
       expect(router.navigate).toHaveBeenCalledWith(['/anime', 34566]);
       expect(header.query).toBe('');
-      expect(header.suggestOpen).toBeFalse();
+      expect(header.suggestOpen).toBe(false);
     });
 
     it('Invio senza una scelta lascia fare al form (tutti i risultati)', () => {
       const enter = key('Enter');
       header.onSearchKeydown(enter);
-      expect(enter.defaultPrevented).toBeFalse();
+      expect(enter.defaultPrevented).toBe(false);
       expect(router.navigate).not.toHaveBeenCalled();
     });
 
     it('Esc chiude l’anteprima', () => {
       header.onSearchKeydown(key('Escape'));
-      expect(header.suggestOpen).toBeFalse();
+      expect(header.suggestOpen).toBe(false);
     });
   });
 
-  it('inviare la ricerca apre la pagina dei risultati con la parola senza spazi', fakeAsync(() => {
-    type('  one piece ');
+  it('inviare la ricerca apre la pagina dei risultati con la parola senza spazi', async () => {
+    await type('  one piece ');
     header.searchAnime();
 
     expect(router.navigate).toHaveBeenCalledWith(['/search'], {
       queryParams: { q: 'one piece' },
     });
     expect(header.query).toBe('');
-  }));
+  });
 
   it('una ricerca vuota non naviga', () => {
     header.query = '   ';
@@ -184,7 +206,7 @@ describe('HeaderComponent', () => {
       loggedIn$.next(true);
       userData$.next({ username: 'diego', profileImage: 'data:image/webp;base64,xyz' });
 
-      expect(header.accessoEffettuato).toBeTrue();
+      expect(header.accessoEffettuato).toBe(true);
       expect(header.username).toBe('diego');
       expect(header.profileImage).toBe('data:image/webp;base64,xyz');
     });
@@ -218,8 +240,8 @@ describe('HeaderComponent', () => {
       header.logout();
 
       expect(authStub.onLogout).toHaveBeenCalled();
-      expect(header.showDropdown).toBeFalse();
-      expect(header.showMobileMenu).toBeFalse();
+      expect(header.showDropdown).toBe(false);
+      expect(header.showMobileMenu).toBe(false);
     });
   });
 
@@ -237,8 +259,8 @@ describe('HeaderComponent', () => {
 
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 
-      expect(header.showDropdown).toBeFalse();
-      expect(header.showMobileMenu).toBeFalse();
+      expect(header.showDropdown).toBe(false);
+      expect(header.showMobileMenu).toBe(false);
       expect(document.body.style.overflow).toBe('');
     });
 
@@ -250,20 +272,20 @@ describe('HeaderComponent', () => {
       const container = fixture.nativeElement.querySelector(
         '.profile-menu-container',
       ) as HTMLElement;
-      expect(container).withContext('menu del profilo nel DOM').not.toBeNull();
+      expect(container, 'menu del profilo nel DOM').not.toBeNull();
 
       container.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      expect(header.showDropdown).toBeTrue();
+      expect(header.showDropdown).toBe(true);
 
       document.body.click();
-      expect(header.showDropdown).toBeFalse();
+      expect(header.showDropdown).toBe(false);
     });
 
-    it('cambiare pagina chiude l’anteprima', fakeAsync(() => {
-      type('naruto');
+    it('cambiare pagina chiude l’anteprima', async () => {
+      await type('naruto');
       router.navigateByUrl('/genres').catch(() => undefined);
-      tick();
-      expect(header.suggestOpen).toBeFalse();
-    }));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(header.suggestOpen).toBe(false);
+    });
   });
 });

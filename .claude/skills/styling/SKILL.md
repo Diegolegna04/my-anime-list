@@ -88,7 +88,7 @@ Per analisi e restyling (salta o riduci per richieste piccole e mirate):
 
 Prima di dire che è finito:
 
-- `npm run build` (build di produzione, include il typecheck; il progetto non ha lint) e, se hai toccato componenti con `.spec.ts`, `npx ng test --watch=false --browsers=ChromeHeadless`;
+- `npm run build` (build di produzione, include il typecheck; il progetto non ha lint) e, se hai toccato componenti con `.spec.ts`, `npx ng test --watch=false`;
 - controllo nel browser a desktop (1440) e mobile (390), **guardando** gli screenshot: overflow, contrasto, tap target, console senza errori;
 - prova delle interazioni toccate (filtri, link, form, stati vuoti);
 - se hai cambiato token globali (font, colori), controlla almeno la home e un'altra pagina;

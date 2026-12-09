@@ -42,7 +42,9 @@ describe('SearchSuggestComponent', () => {
     TestBed.configureTestingModule({
       imports: [SearchSuggestComponent],
       providers: [
-        provideRouter([]),
+        // Rotta vuota per la scheda: il clic sul link fa partire anche la navigazione
+        // di routerLink, che senza una rotta finirebbe in un errore non gestito.
+        provideRouter([{ path: 'anime/:id', children: [] }]),
         {
           provide: UserListService,
           useValue: { statusOf: (id: number) => statuses.get(id) ?? null },
@@ -119,6 +121,6 @@ describe('SearchSuggestComponent', () => {
     items()[0].dispatchEvent(click);
 
     expect(chosen).toEqual([naruto]);
-    expect(click.defaultPrevented).toBeTrue();
+    expect(click.defaultPrevented).toBe(true);
   });
 });

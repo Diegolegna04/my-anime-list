@@ -82,7 +82,7 @@ describe('GenreService', () => {
     httpMock
       .expectOne('/api/anime-proxy/genres/anime')
       .flush({}, { status: 504, statusText: 'Gateway Timeout' });
-    await expectAsync(failed).toBeRejected();
+    await expect(failed).rejects.toThrow();
 
     const retry = firstValueFrom(service.getAllGenres());
     httpMock.expectOne('/api/anime-proxy/genres/anime').flush(jikanGenres);
