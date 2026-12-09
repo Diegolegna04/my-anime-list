@@ -40,6 +40,7 @@
     <form class="mobile-search-bar search-form" role="search" (ngSubmit)="searchAnime()">
       <div class="search-bar">
         <input
+          #searchInputMobile
           type="search"
           name="q-mobile"
           [ngModel]="query"
@@ -58,6 +59,16 @@
           "
           class="search-input"
         />
+        @if (query) {
+          <button
+            type="button"
+            class="search-clear"
+            (click)="clearSearch(searchInputMobile)"
+            aria-label="Cancella la ricerca"
+          >
+            <i class="fas fa-times" aria-hidden="true"></i>
+          </button>
+        }
         <button type="submit" class="search-btn" aria-label="Cerca">
           <i class="fas fa-search" aria-hidden="true"></i>
         </button>
@@ -154,6 +165,7 @@
       <form class="search-section search-form" role="search" (ngSubmit)="searchAnime()">
         <div class="search-bar">
           <input
+            #searchInputDesktop
             type="search"
             name="q"
             [ngModel]="query"
@@ -172,6 +184,16 @@
             "
             class="search-input"
           />
+          @if (query) {
+            <button
+              type="button"
+              class="search-clear"
+              (click)="clearSearch(searchInputDesktop)"
+              aria-label="Cancella la ricerca"
+            >
+              <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+          }
           <button type="submit" class="search-btn" aria-label="Cerca">
             <i class="fas fa-search" aria-hidden="true"></i>
           </button>

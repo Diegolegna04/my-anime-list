@@ -186,6 +186,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.query$.next(value);
   }
 
+  /** La X dentro la barra: svuota il campo e ci rimette il cursore per scrivere di nuovo */
+  clearSearch(input: HTMLInputElement): void {
+    this.onQueryChange('');
+    this.suggestions = [];
+    input.focus();
+  }
+
   /** Frecce per scegliere, Invio per aprire quello scelto (o tutti i risultati), Esc per chiudere */
   onSearchKeydown(event: KeyboardEvent): void {
     if (!this.suggestOpen) return;
