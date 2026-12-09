@@ -58,6 +58,10 @@ export class WatchedAnimeComponent implements OnInit {
   friendGenreStatsState: GenreStatsState = 'loading';
   /** L'amico non esiste o non è (più) tra gli amici */
   friendNotFound = false;
+  /** La propria lista non è arrivata: si mostra l'errore, non una lista vuota */
+  loadError = false;
+  /** Solo una parte degli stati è arrivata: la lista è incompleta */
+  partialError = false;
 
   constructor(
     private animeService: AnimeService,
@@ -94,6 +98,8 @@ export class WatchedAnimeComponent implements OnInit {
   loadWatchedAnime(): void {
     this.isLoading = true;
     this.friendNotFound = false;
+    this.loadError = false;
+    this.partialError = false;
     this.watchedAnime = [];
     this.filteredAnime = [];
 
@@ -179,26 +185,42 @@ export class WatchedAnimeComponent implements OnInit {
       this.userAnimeService.getAnimeByStatus(status).pipe(
         catchError((error) => {
           console.error(`Errore nel caricamento degli anime "${status}":`, error);
-          return of([]);
+          // null e non []: uno stato fallito non è uno stato vuoto
+          return of(null);
         }),
       );
 
     forkJoin(Object.keys(STATE_LABELS).map(byStatus))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (lists: any[][]) => {
+        next: (lists: (any[] | null)[]) => {
+          const failed = lists.filter((list) => list === null).length;
+          if (failed === lists.length) {
+            this.showLoadError();
+            return;
+          }
+          this.partialError = failed > 0;
           const statuses = Object.keys(STATE_LABELS);
           this.watchedAnime = lists.flatMap((list, index) =>
-            list.map((anime: any) => this.toEntry(anime, STATE_LABELS[statuses[index]], null)),
+            (list ?? []).map((anime: any) =>
+              this.toEntry(anime, STATE_LABELS[statuses[index]], null),
+            ),
           );
           this.showLoadedAndFetchMissing();
         },
         error: (error) => {
           console.error('Errore nel caricamento degli anime:', error);
-          this.isLoading = false;
-          this.filteredAnime = [];
+          this.showLoadError();
         },
       });
+  }
+
+  private showLoadError(): void {
+    this.isLoading = false;
+    this.loadError = true;
+    this.watchedAnime = [];
+    this.filteredAnime = [];
+    this.cdr.detectChanges();
   }
 
   private toEntry(userAnime: any, state: string, details: any): any {

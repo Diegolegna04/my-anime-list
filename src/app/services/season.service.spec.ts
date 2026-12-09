@@ -89,6 +89,37 @@ describe('SeasonService', () => {
     expect(result?.season).toEqual({ season: 'summer', year: 2026 });
   });
 
+  it('una stagione non arrivata è segnata come errore e non resta in memoria', () => {
+    const today = new Date(2026, 10, 10);
+    let first: ActiveSeason | undefined;
+    service.resolveActiveSeason(today).subscribe((r) => (first = r));
+    const down = { status: 503, statusText: 'Service Unavailable' };
+    http.expectOne(`${BASE}/now?page=1`).flush({}, down);
+    http.expectOne(`${BASE}/2026/fall?page=1`).flush({}, down);
+
+    expect(first?.failed).toBe(true);
+    expect(first?.list).toEqual([]);
+
+    // "Riprova": la richiesta riparte invece di restituire l'errore di prima
+    let second: ActiveSeason | undefined;
+    service.resolveActiveSeason(today).subscribe((r) => (second = r));
+    http.expectOne(`${BASE}/now?page=1`).flush({ data: fallList });
+
+    expect(second?.failed).toBeUndefined();
+    expect(second?.list.length).toBe(4);
+  });
+
+  it('una stagione arrivata resta in memoria per il giorno', () => {
+    const today = new Date(2026, 10, 10);
+    service.resolveActiveSeason(today).subscribe();
+    http.expectOne(`${BASE}/now?page=1`).flush({ data: fallList });
+
+    let again: ActiveSeason | undefined;
+    service.resolveActiveSeason(today).subscribe((r) => (again = r));
+    http.expectNone(`${BASE}/now?page=1`);
+    expect(again?.list.length).toBe(4);
+  });
+
   it('stagioni passate vanno diritte su anno/stagione', () => {
     service
       .getSeasonPage({ season: 'spring', year: 2024 }, 2, undefined, new Date(2026, 9, 1))

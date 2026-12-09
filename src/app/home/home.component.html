@@ -12,7 +12,12 @@
   >
   </app-top-anime>
   <!-- Seasonal Section -->
-  <app-seasonal-anime [seasonalAnimeList]="seasonalAnimeList" [season]="activeSeason">
+  <app-seasonal-anime
+    [seasonalAnimeList]="seasonalAnimeList"
+    [season]="activeSeason"
+    [status]="seasonalStatus"
+    (retry)="loadSeasonalAnime()"
+  >
   </app-seasonal-anime>
   <app-random-anime></app-random-anime>
   <!-- Genres Section -->

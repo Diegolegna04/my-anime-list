@@ -42,6 +42,8 @@ export class SeasonalAnimePageComponent implements OnInit, OnDestroy {
   titleLanguage: 'english' | 'original' = 'original';
   currentPage = 1;
   hasNextPage = true;
+  /** L'ultima pagina chiesta non è arrivata: errore onesto e "Riprova", non una stagione vuota */
+  loadError = false;
   /** Endpoint scelto a pagina 1 (seasons/now o anno/stagione) */
   private viaNow: boolean | undefined;
   /** La stagione successiva ha titoli annunciati; null finché non si sa */
@@ -115,6 +117,7 @@ export class SeasonalAnimePageComponent implements OnInit, OnDestroy {
     if (this.isLoading || !this.hasNextPage) return;
 
     this.isLoading = true;
+    this.loadError = false;
     // A pagina 1 SeasonService sceglie tra seasons/now e anno/stagione;
     // le pagine successive vanno chieste allo stesso endpoint
     this.pageSubscription = this.seasonService
@@ -137,8 +140,9 @@ export class SeasonalAnimePageComponent implements OnInit, OnDestroy {
         error: (error) => {
           console.error('Errore nel caricamento degli anime stagionali:', error);
           this.isLoading = false;
-          this.hasNextPage = false;
-          this.seasonalAnimeList = [];
+          this.loadError = true;
+          // Gli anime già mostrati restano; "Riprova" richiede la stessa pagina
+          if (this.currentPage > 1) this.currentPage--;
         },
       });
   }

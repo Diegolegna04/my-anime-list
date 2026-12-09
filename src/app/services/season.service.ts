@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { catchError, map, shareReplay, switchMap } from 'rxjs/operators';
+import { catchError, map, shareReplay, switchMap, tap } from 'rxjs/operators';
 import {
   SeasonRef,
   currentSeason,
@@ -25,6 +25,8 @@ export interface ActiveSeason {
   season: SeasonRef;
   /** Prima pagina della stagione, già scaricata per decidere */
   list: any[];
+  /** La prima pagina non è arrivata: `list` è vuota per errore, non perché la stagione è vuota */
+  failed?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -78,7 +80,17 @@ export class SeasonService {
   resolveActiveSeason(today: Date = new Date()): Observable<ActiveSeason> {
     const day = toIsoDate(today);
     if (this.active?.day !== day) {
-      this.active = { day, season$: this.computeActiveSeason(today).pipe(shareReplay(1)) };
+      const active: { day: string; season$: Observable<ActiveSeason> } = {
+        day,
+        season$: this.computeActiveSeason(today).pipe(
+          // Un errore non resta in memoria per tutto il giorno: la prossima chiamata riprova
+          tap((result) => {
+            if (result.failed && this.active === active) this.active = null;
+          }),
+          shareReplay(1),
+        ),
+      };
+      this.active = active;
     }
     return this.active.season$;
   }
@@ -108,7 +120,7 @@ export class SeasonService {
   private firstPage(season: SeasonRef, today: Date): Observable<ActiveSeason> {
     return this.getSeasonPage(season, 1, undefined, today).pipe(
       map((page) => ({ season, list: page.data })),
-      catchError(() => of({ season, list: [] })),
+      catchError(() => of({ season, list: [], failed: true })),
     );
   }
 

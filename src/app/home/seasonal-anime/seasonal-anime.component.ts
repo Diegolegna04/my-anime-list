@@ -1,7 +1,9 @@
 import {
   Component,
+  EventEmitter,
   Input,
   OnInit,
+  Output,
   OnChanges,
   SimpleChanges,
   ViewChild,
@@ -15,6 +17,9 @@ import { LIST_STATUS_META, UserListService } from '../../services/user-list.serv
 import { PosterTransitionDirective } from '../../services/shared/poster-transition';
 import { scrollBehavior } from '../../services/shared/motion';
 
+/** Stato della prima pagina della stagione, deciso dalla home */
+export type SeasonalStatus = 'loading' | 'ready' | 'error';
+
 @Component({
   selector: 'app-seasonal-anime',
   standalone: true,
@@ -27,6 +32,10 @@ export class SeasonalAnimeComponent implements OnInit, OnChanges {
   @Input() seasonalAnimeList: any[] = [];
   /** Stagione mostrata, decisa dalla home (null finché non è nota) */
   @Input() season: SeasonRef | null = null;
+  @Input() status: SeasonalStatus = 'ready';
+  @Output() retry = new EventEmitter<void>();
+  /** Segnaposto mostrati mentre la stagione carica */
+  readonly skeletonCards = [0, 1, 2, 3, 4, 5, 6];
   @ViewChild('track') trackRef!: ElementRef<HTMLDivElement>;
 
   filteredSeasonalAnime: any[] = [];
@@ -99,10 +108,11 @@ export class SeasonalAnimeComponent implements OnInit, OnChanges {
   }
 
   canGoNext(): boolean {
-    return this.canScrollNext;
+    // Mentre carica scorrerebbero solo i segnaposto
+    return this.status === 'ready' && this.canScrollNext;
   }
 
   canGoPrev(): boolean {
-    return this.canScrollPrev;
+    return this.status === 'ready' && this.canScrollPrev;
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
@@ -13,15 +13,22 @@ type VerifyStatus = 'loading' | 'success' | 'error';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './verify-email.component.css',
 })
-export class VerifyEmailComponent implements OnInit {
+export class VerifyEmailComponent implements OnInit, OnDestroy {
   status: VerifyStatus = 'loading';
   message = '';
+
+  /** Ritorno automatico al login: si annulla se l'utente va altrove prima */
+  private redirectTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private authService: AuthService,
   ) {}
+
+  ngOnDestroy(): void {
+    clearTimeout(this.redirectTimer);
+  }
 
   ngOnInit(): void {
     const token = this.route.snapshot.queryParamMap.get('token');
@@ -36,7 +43,7 @@ export class VerifyEmailComponent implements OnInit {
       next: (res: any) => {
         this.status = 'success';
         this.message = res?.message || 'Email verificata con successo!';
-        setTimeout(() => this.router.navigate(['/register-login']), 3000);
+        this.redirectTimer = setTimeout(() => this.router.navigate(['/register-login']), 3000);
       },
       error: (err: any) => {
         this.status = 'error';

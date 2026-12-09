@@ -98,7 +98,9 @@ Token e classi stanno in `src/styles.css`. I componenti li usano e non ridefinis
 | `.input-action` | Pulsante dentro `.input-icon`, a destra, per esempio mostra/nascondi password. |
 | `button.link` | Pulsante con l'aspetto di un link di testo, per esempio "Registrati" o "Accedi". |
 | `.spinner` / `.spinner-sm` / `.loading-state` / `.skeleton` | Caricamento. |
-| `.state` (`.state-error`, `.state-success`, `.state-compact`) `.state-icon` `.state-title` `.state-text` | Vuoto, errore e successo, sempre con un'azione `.btn` se utile. Dentro `.auth-card` il padding è già azzerato. |
+| `.state` (`.state-error`, `.state-success`, `.state-compact`) `.state-icon` `.state-title` `.state-text` | Vuoto, errore e successo, sempre con un'azione `.btn` se utile. Dentro `.auth-card` il padding è già azzerato. Un errore di caricamento usa `.state-error` con "Riprova", mai lo stato vuoto: "nessun risultato" solo quando la risposta è arrivata davvero vuota. |
+| `.state-actions` | Più azioni in uno stato (es. "Riprova" + "Torna alla home"): affiancate, in colonna su telefono. |
+| `toastService.show(msg, tipo, { label: 'Annulla', run })` | Toast con un'azione: resta 7 s invece di 4. Da usare dopo un'azione distruttiva fatta con un tocco (rimozione dalla lista, azzeramento) invece di chiedere conferma prima. |
 | `.alert .alert-error/-success/-info/-warning` | Messaggio in linea. |
 | `.chip` / `.chip-glass` | Etichette (generi) e link a pillola. |
 | `.badge .badge-success/-warning/-error/-info/-accent` oppure `style="--tone: var(--status-watching)"` | Etichetta di stato colorata. |

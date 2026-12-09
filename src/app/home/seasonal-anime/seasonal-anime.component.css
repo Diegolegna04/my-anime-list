@@ -110,6 +110,31 @@
   transform: translateY(-3px);
 }
 
+/* Segnaposto mentre la stagione carica: stessa forma delle card, nessun hover */
+.seasonal-skeleton {
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.seasonal-skeleton .img-wrapper {
+  display: block;
+  flex-shrink: 0;
+  box-shadow: none;
+}
+
+.seasonal-skeleton-line {
+  height: 0.9rem;
+  border-radius: 6px;
+}
+
+.seasonal-skeleton-line-short {
+  width: 55%;
+}
+
+.seasonal-error {
+  padding: 1.5rem 1rem;
+}
+
 /* Qui HOT occupa l'angolo destro: il segnalino della lista va a sinistra */
 .list-badge-start {
   right: auto;

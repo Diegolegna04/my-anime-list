@@ -119,6 +119,10 @@
 }
 
 /* Avviso mentre arrivano i dettagli degli anime rimasti senza copertina */
+.partial-error {
+  margin-bottom: 1rem;
+}
+
 .pending-note {
   display: flex;
   align-items: center;
