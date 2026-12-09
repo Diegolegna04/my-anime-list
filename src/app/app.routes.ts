@@ -11,7 +11,7 @@ import {
   withViewTransitions,
 } from '@angular/router';
 import { HomeComponent } from './home/home.component';
-import { authGuard } from './auth.guard';
+import { authGuard, guestGuard } from './auth.guard';
 import {
   clearPosterTransition,
   landPosterFlight,
@@ -53,6 +53,7 @@ export const routes: Routes = [
     path: 'register-login',
     loadComponent: () =>
       import('./login-register/login-register.component').then((m) => m.LoginRegisterComponent),
+    canActivate: [guestGuard],
   },
   {
     path: 'verify-email',
@@ -63,6 +64,7 @@ export const routes: Routes = [
     path: 'forgot-password',
     loadComponent: () =>
       import('./forgot-password/forgot-password.component').then((m) => m.ForgotPasswordComponent),
+    canActivate: [guestGuard],
   },
   {
     path: 'reset-password',

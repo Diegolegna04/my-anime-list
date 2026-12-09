@@ -17,3 +17,13 @@ export const authGuard: CanActivateFn = (route, state) => {
     }),
   );
 };
+
+/** Il contrario di authGuard: con l'accesso già fatto le pagine di login portano al profilo */
+export const guestGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  return authService.accessoEffettuato$.pipe(
+    map((accessoEffettuato) => !accessoEffettuato || router.createUrlTree(['/profile'])),
+  );
+};
