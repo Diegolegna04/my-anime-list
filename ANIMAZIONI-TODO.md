@@ -1,6 +1,6 @@
 # TODO — Animazioni "wow ma sobrie"
 
-> Piano preparato l'8/12/2026, da riprendere. Niente è stato ancora modificato nel codice.
+> Piano preparato l'8/12/2026. **Implementato il 9/12/2026** sul branch `styling/animazioni` (creato da `master`), non ancora committato né unito.
 > Decisioni prese: **tutti e 5 i pacchetti**, lavoro sul branch **`styling/animazioni`** (da creare partendo da `main`).
 
 ## Come riprendere
@@ -26,50 +26,50 @@ Poi chiedi a Claude: *"implementa ANIMAZIONI-TODO.md"* (con la skill `/styling`)
 ## Checklist
 
 ### 0. Preparazione
-- [ ] Branch `styling/animazioni` creato
-- [ ] Nuovi token in `src/styles.css` `:root` se servono (`--dur-slow: 0.45s`, `--stagger: 35ms`), documentati in `DESIGN.md` §7
+- [x] Branch `styling/animazioni` creato
+- [x] Nuovi token in `src/styles.css` `:root` se servono (`--dur-slow: 0.45s`, `--stagger: 35ms`), documentati in `DESIGN.md` §7
 
 ### 1. Transizioni tra pagine + poster che "vola" (effetto wow principale)
-- [ ] `src/app/app.routes.ts` (~riga 104): aggiungere `withViewTransitions({ skipInitialTransition: true })` a `provideRouter`
-- [ ] `src/styles.css`: dare a header e footer un `view-transition-name` proprio, così restano fermi
-- [ ] `src/styles.css`: dissolvenza del contenuto più un leggero rise di 8px (`::view-transition-old/new(root)`), ~280 ms
-- [ ] Poster card → dettaglio, file `services/shared/anime-card.component.{html,ts,css}`:
+- [x] `src/app/app.routes.ts` (~riga 104): aggiungere `withViewTransitions({ skipInitialTransition: true })` a `provideRouter`
+- [x] `src/styles.css`: dare a header e footer un `view-transition-name` proprio, così restano fermi
+- [x] `src/styles.css`: dissolvenza del contenuto più un leggero rise di 8px (`::view-transition-old/new(root)`), ~280 ms
+- [x] Poster card → dettaglio, file `services/shared/anime-card.component.{html,ts,css}`:
   - al click assegnare `view-transition-name: poster` **solo** all'immagine cliccata;
   - passare l'URL del poster nello `state` del `routerLink`.
-- [ ] Poster card → dettaglio, file `components/anime-details/anime-details.component.{html,ts}` (~riga 13):
+- [x] Poster card → dettaglio, file `components/anime-details/anime-details.component.{html,ts}` (~riga 13):
   - la cover riceve lo stesso nome;
   - durante il caricamento mostra subito il poster preso da `history.state`. Oggi c'è solo lo spinner, quindi il morph non avrebbe un elemento d'arrivo.
-- [ ] Controllare che "indietro" funzioni e che i browser senza supporto navighino normalmente
+- [x] Controllare che "indietro" funzioni e che i browser senza supporto navighino normalmente
 
 ### 2. Entrate a cascata delle griglie
-- [ ] Una keyframe globale `rise-in` in `styles.css` (opacity 0→1, translateY 10px→0, 400 ms)
-- [ ] `.anime-grid > *` e `.anime-list > *` con `animation-delay: calc(min(var(--i), 12) * var(--stagger))`
-- [ ] Impostare `[style.--i]="i"` nei `@for`:
+- [x] Una keyframe globale `rise-in` in `styles.css` (opacity 0→1, translateY 10px→0, 400 ms)
+- [x] `.anime-grid > *` e `.anime-list > *` con `animation-delay: calc(min(var(--i), 12) * var(--stagger))`
+- [x] Impostare `[style.--i]="i"` nei `@for`:
   - `home/top-anime/top-anime.component.html:33`
   - `components/anime-search/anime-search.component.html:98`
   - `anime-by-genre`, `seasonal-anime-page`, `watched-anime`, `favorite-anime`
-- [ ] Le card aggiunte da "Carica altri" entrano con la stessa cascata
+- [x] Le card aggiunte da "Carica altri" entrano con la stessa cascata
 
 ### 3. Hero e sezioni della home
-- [ ] `home/hero-section`: titolo, testo e pulsanti entrano in sequenza al primo caricamento (una volta sola)
-- [ ] I cerchi decorativi (`::before` / `::after`) seguono lo scroll con un parallax leggero (`animation-timeline: scroll()`)
-- [ ] Le sezioni sotto la piega (stagionali, casuale, generi) compaiono allo scroll (`animation-timeline: view()`)
-- [ ] Mettere tutto dentro `@supports (animation-timeline: view())`: senza supporto il contenuto è semplicemente visibile
+- [x] `home/hero-section`: titolo, testo e pulsanti entrano in sequenza al primo caricamento (una volta sola)
+- [x] I cerchi decorativi (`::before` / `::after`) seguono lo scroll con un parallax leggero (`animation-timeline: scroll()`)
+- [x] Le sezioni sotto la piega (stagionali, casuale, generi) compaiono allo scroll (`animation-timeline: view()`)
+- [x] Mettere tutto dentro `@supports (animation-timeline: view())`: senza supporto il contenuto è semplicemente visibile
 
 ### 4. Micro-interazioni
-- [ ] `anime-details/favorite-toggle`: l'icona fa un "pop" (scale 1→1.25→1) con un anello che si allarga e svanisce, solo all'attivazione
-- [ ] `anime-details/star-rating`: le stelle si accendono in sequenza fino al voto scelto
-- [ ] `.segmented` globale (griglia/lista, filtri): un indicatore scivola sotto l'opzione attiva
-- [ ] `anime-details/episodes-tracker`: il numero di episodi fa un piccolo tick verticale quando cambia
+- [x] `anime-details/favorite-toggle`: l'icona fa un "pop" (scale 1→1.25→1) con un anello che si allarga e svanisce, solo all'attivazione
+- [x] `anime-details/star-rating`: le stelle si accendono in sequenza fino al voto scelto
+- [x] `.segmented` globale (griglia/lista, filtri): un indicatore scivola sotto l'opzione attiva
+- [x] `anime-details/episodes-tracker`: il numero di episodi fa un piccolo tick verticale quando cambia
 
 ### 5. Caricamenti più eleganti
-- [ ] Skeleton a forma di card (usando la classe globale `.skeleton`) al posto dello spinner, in `top-anime`, `anime-search` e `anime-by-genre`
-- [ ] Dissolvenza dallo skeleton al contenuto reale
-- [ ] Il dropdown dei suggerimenti di ricerca (`header/search-suggest`) e l'overlay del profilo entrano con `@starting-style`
+- [x] Skeleton a forma di card (usando la classe globale `.skeleton`) al posto dello spinner, in `top-anime`, `anime-search` e `anime-by-genre`
+- [x] Dissolvenza dallo skeleton al contenuto reale
+- [x] Il dropdown dei suggerimenti di ricerca (`header/search-suggest`) e l'overlay del profilo entrano con `@starting-style`
   - L'uscita resta istantanea: per animare l'uscita di un `@if` serve `animate.leave` di Angular ≥ 20.2, che è fuori scope. Oggi è installato il 20.0.
 
 ### Accessibilità
-- [ ] Nella media query `prefers-reduced-motion` di `styles.css` (~riga 1262) aggiungere:
+- [x] Nella media query `prefers-reduced-motion` di `styles.css` (~riga 1262) aggiungere:
   ```css
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -78,14 +78,43 @@ Poi chiedi a Claude: *"implementa ANIMAZIONI-TODO.md"* (con la skill `/styling`)
   La regola globale su `*` **non** copre questi pseudo-elementi.
 
 ## Verifica finale
-- [ ] `npm run build`: typecheck e budget del bundle
-- [ ] `npx ng test --watch=false --browsers=ChromeHeadless`: card, header e home hanno spec
-- [ ] Playwright su Chrome a 1440 e 390 px, tema chiaro e scuro:
+- [x] `npm run build`: typecheck e budget del bundle
+- [x] `npx ng test --watch=false --browsers=ChromeHeadless`: card, header e home hanno spec
+- [x] Playwright su Chrome a 1440 e 390 px, tema chiaro e scuro:
   - percorso home → card → dettaglio (morph del poster) → indietro;
   - ricerca con "Carica altri";
   - preferito e voto.
-- [ ] Emulare `prefers-reduced-motion: reduce` e controllare che nulla si muova
-- [ ] Console senza errori; screenshot in `.playwright-mcp/`
+- [x] Emulare `prefers-reduced-motion: reduce` e controllare che nulla si muova
+- [x] Console senza errori; screenshot in `.playwright-mcp/`
+
+## Com'è stato fatto (differenze dal piano)
+
+- **Poster che vola:** invece dello `state` del `routerLink` c'è la direttiva `[appPosterTransition]` (`services/shared/poster-transition.ts`). Funziona anche con le card che navigano con `router.navigate`: libreria, preferiti, in evidenza del profilo, slider stagionale in home e consigliati della scheda. Il nome `poster` viene tolto alla fine di ogni transizione, così non ci sono mai due elementi con lo stesso nome.
+- **"Indietro":** sfuma come ogni cambio pagina, senza il volo al contrario. Il poster tornerebbe su una card che spesso non è ancora stata ridisegnata, e in home lo stesso anime può comparire in due sezioni: due nomi uguali annullano la transizione.
+- **Solo la query cambia** (nuova ricerca, filtri): la transizione viene saltata, perché la pagina resta la stessa.
+- **Cascata:** `--i` vale `i % 25`, così "Carica altri" riparte da zero. In libreria, preferiti e profilo le card entrano anche quando cambia il filtro.
+- **Micro-interazioni:** cuore, stelle ed episodi usano la Web Animations API (`playMotion` in `services/shared/motion.ts`), che si può rilanciare a ogni clic. La regola globale su `prefers-reduced-motion` non copre la WAAPI: il controllo è dentro `playMotion`.
+- **`.segmented`:** l'indicatore lo aggiunge la direttiva `SegmentedIndicatorDirective`, con selettore `.segmented`. Basta importarla nel componente.
+- **Skeleton:** `<app-anime-grid-skeleton>` (`services/shared`) sostituisce lo spinner anche durante "Carica altri", sotto la griglia già piena.
+- **@starting-style:** sta in `styles.css` e non nei componenti, perché l'incapsulamento di Angular non riscrive i selettori dentro quel blocco. Il vecchio `fadeInDown` dell'overlay del profilo è stato tolto.
+- **Movimento ridotto:** oltre alle View Transitions è stato azzerato anche `animation-delay`, altrimenti le card in cascata restavano invisibili per il ritardo.
+
+## Verifica (9/12/2026)
+
+- `npm run lint`: 0 errori. Una sola eccezione voluta: il selettore di classe della direttiva, con il commento.
+- `npm run format:check` ok. `npm run build` ok: initial 474 kB, budget 550.
+- Test: 183/183.
+- Chromium con Playwright, a 1440 px e a 390 px in tema scuro:
+  - home → card → scheda: transizione con i gruppi `root`, `poster`, `app-header` e `app-footer`;
+  - consigliato → altra scheda: il poster vola;
+  - indietro: solo dissolvenza, nessun `vt-poster` rimasto nella pagina;
+  - nuova ricerca: transizione saltata;
+  - skeleton di ricerca, poi 25 card;
+  - preferito, voto ed episodi animati;
+  - indicatore della lista spostato sotto il pulsante giusto;
+  - overlay del profilo e tendina dei suggerimenti;
+  - con `prefers-reduced-motion: reduce` nessuna animazione (View Transitions, cascata, parallax, scroll).
+- Non provato: Safari e Firefox, dove le View Transitions o le animazioni legate allo scroll possono mancare. In quel caso la pagina funziona senza animazione.
 
 ## Fonti
 - [Chrome for Developers – Motion guidance](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/motion)

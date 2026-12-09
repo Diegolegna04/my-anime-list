@@ -5,12 +5,13 @@ import { UserAnimeService } from '../../services/userAnimeService.service';
 import { ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TitleLanguageToggleComponent } from '../../services/shared/title-language-toggle.component';
+import { PosterTransitionDirective } from '../../services/shared/poster-transition';
 
 @Component({
   selector: 'app-favorite-anime',
   templateUrl: './favorite-anime.component.html',
   standalone: true,
-  imports: [TitleLanguageToggleComponent, CommonModule],
+  imports: [TitleLanguageToggleComponent, CommonModule, PosterTransitionDirective],
   styleUrls: ['./favorite-anime.component.css'],
 })
 export class FavoriteAnimeComponent implements OnInit {

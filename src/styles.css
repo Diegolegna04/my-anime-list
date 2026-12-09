@@ -151,6 +151,9 @@ input[type='button'] {
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-fast: 0.18s;
   --dur: 0.3s;
+  --dur-slow: 0.45s;
+  /* Ritardo tra una card e la successiva nelle entrate a cascata */
+  --stagger: 35ms;
 
   /* Altezza dell'header dell'app (desktop) per le pagine a tutta altezza */
   --header-height: 92px;
@@ -335,6 +338,74 @@ a {
   to {
     background-position: -100% 0;
   }
+}
+
+/* Entrata di un contenuto appena comparso (card, sezioni, overlay) */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* =====================================================================
+   Transizioni tra pagine (View Transitions del router, app.routes.ts)
+   Header e footer hanno un nome proprio e restano fermi; il resto della
+   pagina sfuma e sale di poco. Il poster cliccato (.vt-poster) vola dalla
+   card alla copertina della scheda.
+   ===================================================================== */
+app-header {
+  view-transition-name: app-header;
+}
+
+app-footer {
+  view-transition-name: app-footer;
+}
+
+::view-transition-old(root) {
+  animation: fade-out var(--dur-fast) var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+  animation: vt-page-in 280ms var(--ease-out) both;
+}
+
+@keyframes vt-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.vt-poster {
+  view-transition-name: poster;
+}
+
+::view-transition-group(poster) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
+}
+
+/* Card e copertina hanno proporzioni diverse: l'immagine si ritaglia
+   invece di deformarsi */
+::view-transition-old(poster),
+::view-transition-new(poster) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+  border-radius: var(--radius-md);
 }
 
 /* =====================================================================
@@ -524,6 +595,15 @@ a {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+/* Le card entrano a cascata quando compaiono (prima pagina, "Carica altri",
+   filtri). --i è l'indice nel blocco appena caricato; oltre la dodicesima
+   card il ritardo non cresce più. Senza --i entrano tutte insieme. */
+.anime-grid > *,
+.anime-list > * {
+  animation: rise-in var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * var(--stagger));
 }
 
 /* =====================================================================
@@ -735,6 +815,41 @@ a {
   opacity: 0.55;
 }
 
+/* Indicatore che scivola sotto l'opzione attiva (SegmentedIndicatorDirective,
+   services/shared/motion.ts). Con la direttiva attiva il pulsante perde lo
+   sfondo pieno: lo disegna l'indicatore sotto di lui */
+.segmented.has-indicator {
+  position: relative;
+}
+
+.segmented-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent-color);
+  pointer-events: none;
+}
+
+.segmented-indicator.is-ready {
+  transition:
+    transform var(--dur) var(--ease-out),
+    width var(--dur) var(--ease-out),
+    height var(--dur) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+.segmented.has-indicator button {
+  position: relative;
+  z-index: 1;
+}
+
+.segmented.has-indicator button.active,
+.segmented.has-indicator button[aria-pressed='true'] {
+  background: transparent;
+}
+
 /* Sopra i banner viola: solo bordo come .btn-glass, opzione attiva bianca */
 .page-hero .segmented {
   border-color: rgba(255, 255, 255, 0.6);
@@ -754,6 +869,15 @@ a {
 .page-hero .segmented button[aria-pressed='true'] {
   background: #fff;
   color: var(--accent-color);
+}
+
+.page-hero .segmented-indicator {
+  background: #fff;
+}
+
+.page-hero .segmented.has-indicator button.active,
+.page-hero .segmented.has-indicator button[aria-pressed='true'] {
+  background: transparent;
 }
 
 .page-hero .segmented button:focus-visible {
@@ -1259,13 +1383,64 @@ a.chip:hover {
   }
 }
 
+/* =====================================================================
+   Entrate di tendine e overlay (@starting-style)
+   Le regole stanno qui e non nei componenti perché l'incapsulamento di
+   Angular non riscrive i selettori dentro @starting-style. L'uscita resta
+   istantanea: per animare l'uscita di un @if servirebbe animate.leave di
+   Angular ≥ 20.2. Senza supporto i pannelli compaiono e basta.
+   ===================================================================== */
+app-search-suggest {
+  transform-origin: top right;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+@starting-style {
+  app-search-suggest {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+.profile-overlay {
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.profile-overlay .overlay-content {
+  transition:
+    opacity var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out);
+}
+
+@starting-style {
+  .profile-overlay {
+    opacity: 0;
+  }
+
+  .profile-overlay .overlay-content {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    /* Senza questo le card a cascata resterebbero invisibili per il ritardo */
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* La regola su * non copre gli pseudo-elementi delle View Transitions */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

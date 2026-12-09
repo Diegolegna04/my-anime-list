@@ -3,11 +3,12 @@ import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LIST_STATUS_META, UserListService } from '../user-list.service';
 import { cleanSynopsis } from '../anime-utils';
+import { PosterTransitionDirective } from './poster-transition';
 
 @Component({
   selector: 'app-anime-card',
   standalone: true,
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, PosterTransitionDirective],
   templateUrl: './anime-card.component.html',
   styleUrl: './anime-card.component.css',
 })

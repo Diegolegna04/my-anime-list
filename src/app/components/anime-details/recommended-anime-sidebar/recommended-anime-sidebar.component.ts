@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { PosterTransitionDirective } from '../../../services/shared/poster-transition';
 
 export interface RecommendedAnime {
   mal_id: number;
@@ -15,7 +16,7 @@ export interface RecommendedAnime {
 @Component({
   selector: 'app-recommended-anime-sidebar',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, PosterTransitionDirective],
   templateUrl: './recommended-anime-sidebar.component.html',
   styleUrls: ['./recommended-anime-sidebar.component.css'],
 })

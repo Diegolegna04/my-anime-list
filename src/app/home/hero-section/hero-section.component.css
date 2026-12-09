@@ -66,6 +66,42 @@
 
 /* Pulsanti: .btn-light e .btn-glass globali */
 
+/* Prima apertura: titolo, testo e pulsanti entrano uno dopo l'altro */
+.hero-intro .hero-content > * {
+  animation: rise-in var(--dur-slow) var(--ease-out) backwards;
+}
+
+.hero-intro .hero-content > :nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.hero-intro .hero-content > :nth-child(3) {
+  animation-delay: 180ms;
+}
+
+/* I cerchi di sfondo scorrono un po' più lenti della pagina (parallax).
+   Senza supporto, o con movimento ridotto, restano fermi */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-section::before,
+    .hero-section::after {
+      animation: hero-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 500px;
+    }
+
+    .hero-section::after {
+      --drift: -36px;
+    }
+  }
+}
+
+@keyframes hero-drift {
+  to {
+    transform: translateY(var(--drift, 56px));
+  }
+}
+
 @media (max-width: 768px) {
   .hero-section {
     padding: 3rem 1.5rem;

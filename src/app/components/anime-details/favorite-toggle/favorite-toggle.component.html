@@ -14,7 +14,10 @@
     [disabled]="!canFavorite"
     (click)="onToggle()"
   >
-    <i class="fas fa-heart star-icon" aria-hidden="true"></i>
+    <span class="heart" aria-hidden="true">
+      <i #heart class="fas fa-heart star-icon"></i>
+      <span #ring class="heart-ring"></span>
+    </span>
     {{ isFavorite ? 'Rimuovi dai Preferiti' : 'Aggiungi ai Preferiti' }}
   </button>
 </div>

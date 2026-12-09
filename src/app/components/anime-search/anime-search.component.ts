@@ -7,6 +7,8 @@ import { FormsModule } from '@angular/forms';
 import { EMPTY, from, of, Subscription } from 'rxjs';
 import { catchError, mergeMap, switchMap } from 'rxjs/operators';
 import { TitleLanguageToggleComponent } from '../../services/shared/title-language-toggle.component';
+import { SegmentedIndicatorDirective } from '../../services/shared/motion';
+import { AnimeGridSkeletonComponent } from '../../services/shared/anime-grid-skeleton.component';
 
 @Component({
   selector: 'app-anime-search',
@@ -18,6 +20,8 @@ import { TitleLanguageToggleComponent } from '../../services/shared/title-langua
     FormsModule,
     AnimeCardComponent,
     RouterLink,
+    SegmentedIndicatorDirective,
+    AnimeGridSkeletonComponent,
   ],
   standalone: true,
 })

@@ -28,7 +28,12 @@
     </div>
     <div class="seasonal-anime-container" #track (scroll)="onScroll()">
       @for (anime of filteredSeasonalAnime; track anime.mal_id) {
-        <a class="seasonal-anime-card" [routerLink]="['/anime', anime.mal_id]" draggable="false">
+        <a
+          class="seasonal-anime-card"
+          [routerLink]="['/anime', anime.mal_id]"
+          [appPosterTransition]="anime.mal_id"
+          draggable="false"
+        >
           <span class="seasonal-badge">HOT</span>
           <div class="img-wrapper">
             @if (listBadge(anime.mal_id); as badge) {

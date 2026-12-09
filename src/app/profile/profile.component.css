@@ -41,18 +41,7 @@
   background-color: var(--card-bg);
   box-shadow: var(--shadow-heavy);
   text-align: center;
-  animation: fadeInDown var(--dur) var(--ease-out);
-}
-
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  /* Entrata: @starting-style in styles.css */
 }
 
 .overlay-profile-pic {

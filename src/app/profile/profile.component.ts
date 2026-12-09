@@ -22,6 +22,7 @@ import { TitleLanguageToggleComponent } from '../services/shared/title-language-
 import { ProfileUpdate } from '../loginrequest';
 import { FriendsPanelComponent } from './friends-panel/friends-panel.component';
 import { GenreStatsComponent, GenreStatsState } from '../services/shared/genre-stats.component';
+import { PosterTransitionDirective } from '../services/shared/poster-transition';
 
 @Component({
   selector: 'app-user-profile',
@@ -35,6 +36,7 @@ import { GenreStatsComponent, GenreStatsState } from '../services/shared/genre-s
     FriendsPanelComponent,
     CdkTrapFocus,
     GenreStatsComponent,
+    PosterTransitionDirective,
   ],
   standalone: true,
 })

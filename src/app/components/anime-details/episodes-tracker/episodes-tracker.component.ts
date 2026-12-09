@@ -4,12 +4,15 @@ import {
   Output,
   EventEmitter,
   ChangeDetectionStrategy,
+  ElementRef,
   OnChanges,
   OnDestroy,
   SimpleChanges,
+  ViewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { playMotion } from '../../../services/shared/motion';
 
 /** Esito dell'ultimo salvataggio degli episodi, deciso dal genitore */
 export type EpisodesSaveStatus = 'idle' | 'saving' | 'saved' | 'error';
@@ -40,11 +43,29 @@ export class EpisodesTrackerComponent implements OnChanges, OnDestroy {
 
   private autosaveTimer: ReturnType<typeof setTimeout> | null = null;
 
+  @ViewChild('episodesInput') private episodesInput?: ElementRef<HTMLInputElement>;
+
   // Riallinea il campo quando il valore arriva (o torna, dopo un errore) dal genitore
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['currentEpisodes']) {
+    const change = changes['currentEpisodes'];
+    if (change) {
       this.localEpisodes = this.currentEpisodes;
+      if (!change.firstChange && change.currentValue !== change.previousValue) {
+        this.tick(change.currentValue > change.previousValue ? 1 : -1);
+      }
     }
+  }
+
+  /** Piccolo scatto verticale del numero: sale se aumenta, scende se diminuisce */
+  private tick(direction: 1 | -1): void {
+    playMotion(
+      this.episodesInput?.nativeElement,
+      [
+        { transform: `translateY(${direction * 5}px)`, opacity: 0.5 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 220 },
+    );
   }
 
   ngOnDestroy(): void {

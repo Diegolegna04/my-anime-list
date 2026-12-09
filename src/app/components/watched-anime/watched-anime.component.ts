@@ -11,6 +11,8 @@ import { TitleLanguageToggleComponent } from '../../services/shared/title-langua
 import { FriendService, FriendStats } from '../../services/friend.service';
 import { GenreStats, LibraryEntry } from '../../services/userAnimeService.service';
 import { GenreStatsComponent, GenreStatsState } from '../../services/shared/genre-stats.component';
+import { PosterTransitionDirective } from '../../services/shared/poster-transition';
+import { SegmentedIndicatorDirective } from '../../services/shared/motion';
 
 /** Stato salvato nel backend -> etichetta usata dai filtri della pagina */
 const STATE_LABELS: Record<string, string> = {
@@ -25,7 +27,14 @@ const STATE_LABELS: Record<string, string> = {
   selector: 'app-watched-anime',
   templateUrl: './watched-anime.component.html',
   standalone: true,
-  imports: [TitleLanguageToggleComponent, RouterLink, CommonModule, GenreStatsComponent],
+  imports: [
+    TitleLanguageToggleComponent,
+    RouterLink,
+    CommonModule,
+    GenreStatsComponent,
+    PosterTransitionDirective,
+    SegmentedIndicatorDirective,
+  ],
   styleUrls: ['./watched-anime.component.css'],
 })
 export class WatchedAnimeComponent implements OnInit {

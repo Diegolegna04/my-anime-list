@@ -1,6 +1,9 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+/** L'entrata del banner si vede solo alla prima apertura della home, non a ogni ritorno */
+let introPlayed = false;
+
 @Component({
   selector: 'app-hero-section',
   standalone: true,
@@ -11,6 +14,12 @@ import { RouterLink } from '@angular/router';
 export class HeroSectionComponent {
   @Input() currentSeason: string | undefined;
   @Output() topAnimeClick = new EventEmitter<void>();
+
+  readonly playIntro = !introPlayed;
+
+  constructor() {
+    introPlayed = true;
+  }
 
   /** Porta alla classifica, la prima sezione sotto il banner */
   onTopAnimeClick(): void {
