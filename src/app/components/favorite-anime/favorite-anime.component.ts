@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnimeService } from '../../services/anime.service';
 import { UserAnimeService } from '../../services/userAnimeService.service';
@@ -6,6 +6,8 @@ import { ChangeDetectorRef } from '@angular/core';
 
 import { TitleLanguageToggleComponent } from '../../services/shared/title-language-toggle.component';
 import { PosterTransitionDirective } from '../../services/shared/poster-transition';
+import { animateLayout } from '../../services/shared/motion';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-favorite-anime',
@@ -31,6 +33,8 @@ export class FavoriteAnimeComponent implements OnInit {
     private userAnimeService: UserAnimeService,
     private cdr: ChangeDetectorRef,
     private destroyRef: DestroyRef,
+    private host: ElementRef<HTMLElement>,
+    private toastService: ToastService,
   ) {}
 
   ngOnInit(): void {
@@ -155,13 +159,25 @@ export class FavoriteAnimeComponent implements OnInit {
     this.loadFavoriteAnime();
   }
 
+  /** La card esce subito e le altre si ricompattano; se il server rifiuta, la lista si ricarica */
   removeFromFavorites(animeId: number): void {
-    this.userAnimeService.toggleFavorite(animeId).subscribe({
-      next: () => {
-        this.loadFavoriteAnime(); // Ricarica la lista
+    animateLayout(
+      this.host.nativeElement,
+      () => {
+        this.allFavorites = this.allFavorites.filter(
+          (anime) => anime.details?.data?.mal_id !== animeId,
+        );
+        this.sortFavorites();
+        this.cdr.detectChanges();
       },
+      this.favoriteAnime.length,
+    );
+
+    this.userAnimeService.toggleFavorite(animeId).subscribe({
       error: (error) => {
         console.error('Errore nella rimozione dai preferiti:', error);
+        this.toastService.show('Non sono riuscito a togliere il preferito. Riprova.', 'error');
+        this.loadFavoriteAnime();
       },
     });
   }

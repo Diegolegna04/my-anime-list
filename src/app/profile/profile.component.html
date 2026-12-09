@@ -11,7 +11,7 @@
   @if (showOverlay) {
     <!-- Sfondo cliccabile solo col mouse: da tastiera il dialog si chiude con Esc. -->
     <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
-    <div class="profile-overlay" (click)="requestClose()">
+    <div class="profile-overlay" animate.leave="leave-fade" (click)="requestClose()">
       <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
       <div
         class="overlay-content"
@@ -23,10 +23,15 @@
         (click)="$event.stopPropagation()"
       >
         @if (!showSettings) {
-          <img [src]="profileImage" class="overlay-profile-pic" alt="Profile Image" />
-          <p class="overlay-username">{{ username }}</p>
+          <img
+            [src]="profileImage"
+            class="overlay-profile-pic"
+            alt="Profile Image"
+            animate.enter="enter-fade"
+          />
+          <p class="overlay-username" animate.enter="enter-fade">{{ username }}</p>
 
-          <div class="overlay-actions">
+          <div class="overlay-actions" animate.enter="enter-fade">
             <button type="button" class="btn btn-primary" (click)="changeProfileImage()">
               <i class="fas fa-camera" aria-hidden="true"></i>
               Cambia immagine
@@ -36,6 +41,7 @@
               <button
                 type="button"
                 class="btn btn-primary save-image-btn"
+                animate.enter="enter-rise"
                 (click)="saveProfileImage()"
                 [disabled]="isSaving"
               >
@@ -73,9 +79,9 @@
             <button type="button" class="btn btn-secondary" (click)="requestClose()">Chiudi</button>
           </div>
         } @else {
-          <h3 class="settings-title">Impostazioni account</h3>
+          <h3 class="settings-title" animate.enter="enter-fade">Impostazioni account</h3>
 
-          <form class="settings-form" (ngSubmit)="saveSettings()">
+          <form class="settings-form" animate.enter="enter-fade" (ngSubmit)="saveSettings()">
             <div class="field">
               <label class="field-label" for="settings-username">Nome utente</label>
               <input
@@ -196,7 +202,7 @@
             }
 
             @if (pendingProfileImage) {
-              <p class="alert alert-info pending-image-note">
+              <p class="alert alert-info pending-image-note" animate.enter="enter-rise">
                 <i class="fas fa-info-circle" aria-hidden="true"></i>
                 Verrà salvata anche la nuova immagine profilo selezionata.
               </p>
@@ -216,7 +222,7 @@
             </div>
           </form>
 
-          <section class="danger-zone" aria-labelledby="danger-zone-title">
+          <section class="danger-zone" aria-labelledby="danger-zone-title" animate.enter="enter-fade">
             <h4 class="danger-zone-title" id="danger-zone-title">Elimina account</h4>
             @if (!showDeleteAccount) {
               <p class="field-hint">Cancella per sempre il profilo, la tua lista e le amicizie.</p>
@@ -230,7 +236,7 @@
                 Elimina account
               </button>
             } @else {
-              <form class="danger-zone-form" (ngSubmit)="deleteAccount()">
+              <form class="danger-zone-form" animate.enter="enter-rise" (ngSubmit)="deleteAccount()">
                 <p class="alert alert-error danger-zone-warning">
                   <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
                   Verranno cancellati profilo, lista, preferiti e amicizie. Non si può annullare.
@@ -265,7 +271,12 @@
         }
 
         @if (confirmDiscard) {
-          <div class="alert alert-warning discard-confirm" role="alert">
+          <div
+            class="alert alert-warning discard-confirm"
+            role="alert"
+            animate.enter="enter-rise"
+            animate.leave="leave-fade"
+          >
             <p class="discard-confirm-text">
               <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
               Hai modifiche non salvate. Vuoi scartarle?

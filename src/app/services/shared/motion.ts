@@ -96,3 +96,47 @@ export class SegmentedIndicatorDirective implements AfterViewInit, OnDestroy {
     indicator.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
   }
 }
+
+/** Oltre questo numero di elementi il riordino animato costerebbe troppo: si cambia e basta */
+const LAYOUT_MAX_ITEMS = 80;
+
+/**
+ * Cambio di layout animato (rimozione, filtro, riordino) con una View Transition
+ * locale. Dentro `scope` ogni `.vt-item` riceve un nome proprio
+ * (`view-transition-name: match-element`, styles.css): gli elementi che restano
+ * scivolano al nuovo posto, quelli tolti sfumano, quelli nuovi compaiono.
+ * `update` deve aggiornare il DOM in modo sincrono (es. `cdr.detectChanges()`).
+ * Senza supporto, con reduced-motion o con troppi elementi il cambio è immediato.
+ */
+export function animateLayout(
+  scope: HTMLElement | null | undefined,
+  update: () => void,
+  itemCount = 0,
+): void {
+  const doc = scope?.ownerDocument;
+  if (
+    !scope ||
+    !doc ||
+    typeof doc.startViewTransition !== 'function' ||
+    typeof CSS === 'undefined' ||
+    !CSS.supports('view-transition-name', 'match-element') ||
+    prefersReducedMotion() ||
+    itemCount > LAYOUT_MAX_ITEMS ||
+    scope.querySelectorAll('.vt-item').length > LAYOUT_MAX_ITEMS
+  ) {
+    update();
+    return;
+  }
+
+  const root = doc.documentElement;
+  root.classList.add('vt-layout');
+  scope.classList.add('vt-layout-scope');
+  const cleanup = () => {
+    root.classList.remove('vt-layout');
+    scope.classList.remove('vt-layout-scope');
+  };
+  const transition = doc.startViewTransition(update);
+  // Una navigazione del router può interrompere la transizione: niente errori in console
+  transition.ready.catch(() => undefined);
+  transition.finished.then(cleanup, cleanup);
+}

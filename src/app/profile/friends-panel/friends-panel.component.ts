@@ -1,9 +1,16 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnInit,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FriendService, FriendsOverview, friendErrorMessage } from '../../services/friend.service';
 import { ToastService } from '../../services/toast.service';
+import { animateLayout } from '../../services/shared/motion';
 
 /**
  * Sezione "Amici" del profilo: aggiungi per username, richieste ricevute e
@@ -35,6 +42,7 @@ export class FriendsPanelComponent implements OnInit {
     private friendService: FriendService,
     private toastService: ToastService,
     private cdr: ChangeDetectorRef,
+    private host: ElementRef<HTMLElement>,
   ) {}
 
   ngOnInit(): void {
@@ -54,14 +62,33 @@ export class FriendsPanelComponent implements OnInit {
     return !o.friends.length && !o.incoming.length && !o.outgoing.length;
   }
 
-  load(): void {
-    this.isLoading = true;
+  /**
+   * `refresh`: dopo un'azione la lista resta a schermo e cambia con un'animazione
+   * (la persona tolta sfuma, le altre si spostano) invece di passare dallo spinner.
+   */
+  load(refresh = false): void {
+    if (!refresh) this.isLoading = true;
     this.loadError = false;
     this.friendService.getOverview().subscribe({
       next: (overview) => {
-        this.overview = overview;
-        this.isLoading = false;
-        this.cdr.markForCheck();
+        if (!refresh || this.isLoading) {
+          this.overview = overview;
+          this.isLoading = false;
+          this.cdr.markForCheck();
+          return;
+        }
+        const o = this.overview;
+        const count =
+          o.friends.length + o.incoming.length + o.outgoing.length +
+          overview.friends.length + overview.incoming.length + overview.outgoing.length;
+        animateLayout(
+          this.host.nativeElement,
+          () => {
+            this.overview = overview;
+            this.cdr.detectChanges();
+          },
+          count,
+        );
       },
       error: () => {
         this.isLoading = false;
@@ -85,7 +112,7 @@ export class FriendsPanelComponent implements OnInit {
         this.username = '';
         this.toastService.show(`Richiesta inviata a ${request.username}`, 'success');
         // Se l'altro ci aveva già scritto, l'amicizia è già accettata: si ricarica tutto
-        this.load();
+        this.load(true);
       },
       error: (error: HttpErrorResponse) => {
         this.isSending = false;
@@ -154,12 +181,12 @@ export class FriendsPanelComponent implements OnInit {
       next: () => {
         this.busyId = null;
         this.toastService.show(success, 'success');
-        this.load();
+        this.load(true);
       },
       error: (error: HttpErrorResponse) => {
         this.busyId = null;
         this.toastService.show(friendErrorMessage(error, failure + ' Riprova.'), 'error');
-        this.load();
+        this.load(true);
       },
     });
   }

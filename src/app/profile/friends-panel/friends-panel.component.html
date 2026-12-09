@@ -58,13 +58,13 @@
     </div>
   } @else {
     @if (overview.incoming.length) {
-      <div class="friends-group">
+      <div class="friends-group vt-item">
         <h3 class="group-title">
           Richieste ricevute <span class="group-count">{{ overview.incoming.length }}</span>
         </h3>
         <ul class="people-list">
           @for (request of overview.incoming; track request.id) {
-            <li class="person">
+            <li class="person vt-item">
               <img src="pfp-no-bg.webp" alt="" class="person-avatar" width="44" height="44" />
               <span class="person-name">{{ request.username }}</span>
               <div class="person-actions">
@@ -92,11 +92,11 @@
     }
 
     @if (overview.friends.length) {
-      <div class="friends-group">
+      <div class="friends-group vt-item">
         <h3 class="group-title">I tuoi amici</h3>
         <ul class="people-list friends-list">
           @for (friend of overview.friends; track friend.id) {
-            <li class="person">
+            <li class="person vt-item">
               <a class="person-link" [routerLink]="['/profile/friends', friend.username]">
                 <img src="pfp-no-bg.webp" alt="" class="person-avatar" width="44" height="44" />
                 <span class="person-text">
@@ -143,11 +143,11 @@
     }
 
     @if (overview.outgoing.length) {
-      <div class="friends-group">
+      <div class="friends-group vt-item">
         <h3 class="group-title">Richieste inviate</h3>
         <ul class="people-list">
           @for (request of overview.outgoing; track request.id) {
-            <li class="person">
+            <li class="person vt-item">
               <img src="pfp-no-bg.webp" alt="" class="person-avatar" width="44" height="44" />
               <span class="person-text">
                 <span class="person-name">{{ request.username }}</span>
@@ -170,7 +170,7 @@
     }
 
     @if (isEmpty) {
-      <div class="state state-compact empty-friends">
+      <div class="state state-compact empty-friends vt-item">
         <span class="state-icon"><i class="fas fa-user-friends" aria-hidden="true"></i></span>
         <p class="state-title">Non hai ancora amici.</p>
         <p class="state-text">

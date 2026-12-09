@@ -39,7 +39,7 @@
         @for (anime of favoriteAnime; track anime.id; let i = $index) {
           @if (anime.details?.data) {
             <div
-              class="anime-card"
+              class="anime-card vt-item"
               [style.--i]="i"
               role="link"
               tabindex="0"
