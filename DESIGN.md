@@ -61,7 +61,7 @@ Token e classi stanno in `src/styles.css`. I componenti li usano e non ridefinis
     - `.btn-sm`, `.btn-icon`, i pulsanti di `.segmented`, `a.chip`, `.page-hero-back` e `button.link` hanno già un `::after` invisibile e centrato che allarga l'area di tocco a 44px senza cambiarne il disegno: non usare `::after` su questi elementi.
     - Per un controllo nuovo più piccolo di 44px usa una di queste classi, oppure `min-height: 44px` (link di testo in colonna, etichette delle caselle).
     - Le stelle del voto sono celle da 44px; sotto i 480px vanno su due file da 5.
-11. **Saltare l'header:** il primo Tab mostra "Vai al contenuto" (`.skip-link`), che porta il focus su `<main id="main">` in `app.component.html`. Le pagine stanno dentro `<main>`: non aggiungerne un altro nei componenti.
+11. **Saltare l'header:** il primo Tab mostra "Vai al contenuto" (`.skip-link`), che porta il focus su `<main id="main">` in `app.html`. Le pagine stanno dentro `<main>`: non aggiungerne un altro nei componenti.
 12. **Tema scuro:** tutto deve funzionare con `.dark-theme` sull'`<html>` usando solo i token. Nei componenti non servono regole `:host-context(.dark-theme)`, salvo casi davvero eccezionali.
 
 ## Struttura di una pagina interna

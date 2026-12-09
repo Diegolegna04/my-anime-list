@@ -60,7 +60,7 @@ Per analisi e restyling (salta o riduci per richieste piccole e mirate):
 
 - Lancia **due valutazioni isolate in parallelo** con sub-agent:
   - **A – revisione di design:** legge i file del target e guarda la pagina renderizzata; valuta aspetto "da template/AI", gerarchia, tipografia, colore, immagini, stati, testi, carico cognitivo, 10 euristiche di Nielsen (0–4).
-  - **B – misure:** esegue il detector di impeccable sui template `*.component.html` e i `*.component.css` del target e misura nel browser (Playwright su `http://localhost:4200`, finestre 1440 e 390 px): font e dimensioni, contrasto dei testi e degli stati attivi, tap target (≥ 44px), overflow orizzontale, errori in console, comportamento di filtri/interazioni. Controlla anche il tema scuro (`.dark-theme` su `<html>`).
+  - **B – misure:** esegue il detector di impeccable sui template `.html` e i `.css` dei componenti del target e misura nel browser (Playwright su `http://localhost:4200`, finestre 1440 e 390 px): font e dimensioni, contrasto dei testi e degli stati attivi, tap target (≥ 44px), overflow orizzontale, errori in console, comportamento di filtri/interazioni. Controlla anche il tema scuro (`.dark-theme` su `<html>`).
 - Gli `<img [src]="…">` di Angular non sono immagini rotte: le esclusioni già decise stanno in `.impeccable/config.json`.
 - Se il dev server non è attivo, chiedi prima di avviarlo (`npm start`, proxy `/api` in `proxy.conf.json`); se lo avvii tu, fermalo alla fine. La pagina `/profile` richiede login: chiedi un account di prova o saltala.
 - Salva gli screenshot in una cartella ignorata da git (es. `.playwright-mcp/`), mai nel codice sorgente.
@@ -80,7 +80,7 @@ Per analisi e restyling (salta o riduci per richieste piccole e mirate):
   - animazioni con `prefers-reduced-motion`, contenuto visibile anche senza JavaScript.
 - Rispetta `DESIGN.md`: nessun colore scritto a mano nei componenti, solo icone Font Awesome, un solo spinner e una sola `@keyframes spin` (globali), niente `transition: all`, niente `:host-context(.dark-theme)` salvo eccezioni.
 - Riusa token, classi globali (`.page`, `.page-hero`, `.panel`, `.section-title`, `.btn`, `.chip`…) e componenti condivisi (`services/shared/anime-card`); niente valori magici se esiste un token.
-- Stili del singolo componente nel suo `.component.css`; ciò che serve a più pagine va in `src/styles.css` e documentato in `DESIGN.md`.
+- Stili del singolo componente nel suo `.css` (accanto al `.ts`); ciò che serve a più pagine va in `src/styles.css` e documentato in `DESIGN.md`.
 - I testi dell'interfaccia sono solo in italiano, direttamente nei template (il progetto non usa i18n).
 - Rimuovi i componenti che restano inutilizzati, dopo aver verificato con una ricerca che non sono usati altrove.
 

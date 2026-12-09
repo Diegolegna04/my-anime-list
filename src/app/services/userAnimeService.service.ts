@@ -38,7 +38,7 @@ export interface GenreStat {
 }
 
 /** Risposta di /api/user-anime/genre-stats (e di /api/friends/{username}/genre-stats) */
-export interface GenreStats {
+export interface GenreStatsResponse {
   /** Anime contati, cioè con i generi noti */
   counted: number;
   /** Anime di cui il backend non ha trovato i dati */
@@ -114,8 +114,10 @@ export class UserAnimeService {
     return this.http.get<LibraryEntry[]>(`${this.apiUrl}/library`, { withCredentials: true });
   }
 
-  getGenreStats(): Observable<GenreStats> {
-    return this.http.get<GenreStats>(`${this.apiUrl}/genre-stats`, { withCredentials: true });
+  getGenreStats(): Observable<GenreStatsResponse> {
+    return this.http.get<GenreStatsResponse>(`${this.apiUrl}/genre-stats`, {
+      withCredentials: true,
+    });
   }
 
   getFavorites(): Observable<any> {

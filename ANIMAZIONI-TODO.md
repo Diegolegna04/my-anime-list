@@ -33,10 +33,10 @@ Poi chiedi a Claude di lavorare con la skill `/styling`.
 - [x] `src/app/app.routes.ts` (~riga 104): aggiungere `withViewTransitions({ skipInitialTransition: true })` a `provideRouter`
 - [x] `src/styles.css`: dare a header e footer un `view-transition-name` proprio, così restano fermi
 - [x] `src/styles.css`: dissolvenza del contenuto più un leggero rise di 8px (`::view-transition-old/new(root)`), ~280 ms
-- [x] Poster card → dettaglio, file `services/shared/anime-card.component.{html,ts,css}`:
+- [x] Poster card → dettaglio, file `services/shared/anime-card.{html,ts,css}`:
   - al click assegnare `view-transition-name: poster` **solo** all'immagine cliccata;
   - passare l'URL del poster nello `state` del `routerLink`.
-- [x] Poster card → dettaglio, file `components/anime-details/anime-details.component.{html,ts}` (~riga 13):
+- [x] Poster card → dettaglio, file `components/anime-details/anime-details.{html,ts}` (~riga 13):
   - la cover riceve lo stesso nome;
   - durante il caricamento mostra subito il poster preso da `history.state`. Oggi c'è solo lo spinner, quindi il morph non avrebbe un elemento d'arrivo.
 - [x] Controllare che "indietro" funzioni e che i browser senza supporto navighino normalmente
@@ -45,8 +45,8 @@ Poi chiedi a Claude di lavorare con la skill `/styling`.
 - [x] Una keyframe globale `rise-in` in `styles.css` (opacity 0→1, translateY 10px→0, 400 ms)
 - [x] `.anime-grid > *` e `.anime-list > *` con `animation-delay: calc(min(var(--i), 12) * var(--stagger))`
 - [x] Impostare `[style.--i]="i"` nei `@for`:
-  - `home/top-anime/top-anime.component.html:33`
-  - `components/anime-search/anime-search.component.html:98`
+  - `home/top-anime/top-anime.html:33`
+  - `components/anime-search/anime-search.html:98`
   - `anime-by-genre`, `seasonal-anime-page`, `watched-anime`, `favorite-anime`
 - [x] Le card aggiunte da "Carica altri" entrano con la stessa cascata
 

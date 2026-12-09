@@ -6,7 +6,7 @@ export interface ToastAction {
   run: () => void;
 }
 
-export interface Toast {
+export interface ToastMessage {
   /** Cambia a ogni show(): la barra del tempo riparte anche con due toast di fila */
   id: number;
   message: string;
@@ -25,7 +25,13 @@ const DURATION_WITH_ACTION = 7000;
   providedIn: 'root',
 })
 export class ToastService {
-  toast = signal<Toast>({ id: 0, message: '', type: 'info', show: false, duration: DURATION });
+  toast = signal<ToastMessage>({
+    id: 0,
+    message: '',
+    type: 'info',
+    show: false,
+    duration: DURATION,
+  });
 
   private timer: ReturnType<typeof setTimeout> | undefined;
   private nextId = 1;

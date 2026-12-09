@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { GenreStats, LibraryEntry } from './userAnimeService.service';
+import { GenreStatsResponse, LibraryEntry } from './userAnimeService.service';
 
 /** Un amico accettato; id è quello dell'amicizia (serve per rimuoverla) */
 export interface Friend {
@@ -80,9 +80,12 @@ export class FriendService {
     });
   }
 
-  getGenreStats(username: string): Observable<GenreStats> {
-    return this.http.get<GenreStats>(`${this.apiUrl}/${encodeURIComponent(username)}/genre-stats`, {
-      withCredentials: true,
-    });
+  getGenreStats(username: string): Observable<GenreStatsResponse> {
+    return this.http.get<GenreStatsResponse>(
+      `${this.apiUrl}/${encodeURIComponent(username)}/genre-stats`,
+      {
+        withCredentials: true,
+      },
+    );
   }
 }

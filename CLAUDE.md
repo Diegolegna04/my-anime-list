@@ -7,7 +7,7 @@ Architettura, autenticazione e integrazione col backend: `PROJECT.md`. Sistema v
 
 - Angular 22 (componenti standalone, signals, RxJS), TypeScript 6.0. Node ≥ 22.22.3 o ≥ 24.15.
 - Change detection: l'app usa ancora zone.js (`provideZoneChangeDetection()` in `src/main.ts`). Da Angular 22 il default dei componenti è OnPush: quelli scritti prima hanno `ChangeDetectionStrategy.Eager` per comportarsi come allora, e il lint lo segnala come avviso. I componenti nuovi vanno scritti OnPush (con signals o `markForCheck()`).
-- CSS puro per componente (`*.component.css`); token e classi globali in `src/styles.css`. Niente Tailwind, niente SCSS.
+- CSS puro per componente (`nome.css` accanto a `nome.ts` e `nome.html`); token e classi globali in `src/styles.css`. Niente Tailwind, niente SCSS.
 - Icone: Font Awesome 6.0.0-beta3 da CDN (`src/index.html`). Nessun webfont: il testo usa `--font-sans` (oggi solo `sans-serif`).
 - `@angular/cdk` (drag & drop nel profilo).
 - Test: Vitest con jsdom, tramite il builder `@angular/build:unit-test` (~183 specs, nessun browser da avviare: servizi core, login-register, profile, watched-anime, header, anteprima di ricerca e molti componenti). Gli spec dei servizi HTTP controllano il contratto col backend (metodo, percorso, corpo, `withCredentials`). API di Vitest (`vi.fn()`, `vi.spyOn()`, `vi.useFakeTimers()` + `await vi.advanceTimersByTimeAsync()`), non Jasmine; niente `fakeAsync`/`tick`, che in Vitest non hanno la ProxyZone. jsdom non calcola il layout: dove conta la visibilità di un elemento (per esempio `cdkTrapFocus`) va simulata nel test.
@@ -36,6 +36,7 @@ La CI (`.github/workflows/ci.yml`) lancia a ogni push lint, `format:check`, test
 - Per lavoro estetico (analisi, restyling, rifinitura, animazioni) usa la skill `/styling`.
 - Testi dell'interfaccia solo in italiano, scritti nei template (niente i18n).
 - Nuovi componenti: standalone, nella cartella della pagina che li usa; se condivisi in `src/app/services/shared/`.
+- Nomi dei file dei componenti senza suffisso, come nella guida di stile di Angular dalla v20: `profile.ts`, `profile.html`, `profile.css`, `profile.spec.ts` (niente `.component`), e classi senza suffisso: `export class Profile`, non `ProfileComponent`. `ng generate component` li crea già così. I servizi tengono il loro `.service.ts`.
 - Nuove pagine: in `app.routes.ts` con `loadComponent` (lazy), mai `component:` importato in cima. Solo la home sta nel bundle iniziale; il budget `initial` (550 kB avviso, 700 kB errore) fa fallire la CI se cresce troppo.
 - Screenshot e file di Playwright vanno in `.playwright-mcp/` (ignorata da git), mai in `src/` o `public/`.
 
