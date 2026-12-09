@@ -194,6 +194,41 @@
   box-shadow: var(--shadow-accent);
 }
 
+/* La X nativa di type="search" è minuscola e difficile da prendere:
+   al suo posto un pulsante grande quanto quello di ricerca */
+.search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-clear {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin-right: 2px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.search-clear:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.search-clear:focus-visible {
+  outline-offset: -3px;
+}
+
 .profile-menu-container {
   position: relative;
   height: 100%;
@@ -682,7 +717,8 @@
     font-size: 0.9rem;
   }
 
-  .mobile-search-bar .search-btn {
+  .mobile-search-bar .search-btn,
+  .mobile-search-bar .search-clear {
     width: 36px;
     height: 36px;
   }
