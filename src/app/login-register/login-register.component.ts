@@ -1,9 +1,17 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Location, NgClass } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
+import { fadeInNow, growFrom, shake } from '../services/shared/motion';
 
 // Pagine da cui, dopo il login, non ha senso tornare
 const AUTH_PAGES = ['/register-login', '/verify-email', '/forgot-password', '/reset-password'];
@@ -36,6 +44,8 @@ export class LoginRegisterComponent implements OnInit, OnDestroy {
     private location: Location,
     private authService: AuthService,
     private toastService: ToastService,
+    private cdr: ChangeDetectorRef,
+    private host: ElementRef<HTMLElement>,
   ) {
     // Letto nel costruttore: la navigazione verso questa pagina è ancora in corso
     this.previousUrl =
@@ -62,9 +72,23 @@ export class LoginRegisterComponent implements OnInit, OnDestroy {
     password: '',
   };
 
+  private get card(): HTMLElement | null {
+    return this.host.nativeElement.querySelector('.auth-card');
+  }
+
+  /** La card si allunga o si accorcia fino ai nuovi campi; titolo e icona cambiano in dissolvenza */
   toggleRegister(): void {
+    const card = this.card;
+    const from = card?.offsetHeight ?? 0;
     this.isRegistering = !this.isRegistering;
     this.showResendVerification = false;
+    this.cdr.detectChanges();
+    growFrom(card, from);
+    fadeInNow(
+      card?.querySelector('.auth-card-icon'),
+      card?.querySelector('.auth-title'),
+      card?.querySelector('.auth-subtitle'),
+    );
   }
 
   togglePasswordVisibility(): void {
@@ -91,6 +115,7 @@ export class LoginRegisterComponent implements OnInit, OnDestroy {
         },
         error: (error: any) => {
           this.isLoading = false;
+          shake(this.card);
           if (error.status === 401) {
             this.toastService.show('Credenziali non valide. Controlla email e password.', 'error');
           } else if (error.status === 403 && error?.error?.code === 'EMAIL_NOT_VERIFIED') {
@@ -160,6 +185,7 @@ export class LoginRegisterComponent implements OnInit, OnDestroy {
     // Stessa regola del backend: così l'errore arriva subito, senza una richiesta
     if (this.registerData.password.length < 6) {
       this.toastService.show('La password deve avere almeno 6 caratteri.', 'error');
+      shake(this.card);
       return;
     }
     this.isLoading = true;
@@ -184,6 +210,7 @@ export class LoginRegisterComponent implements OnInit, OnDestroy {
         },
         error: (error: any) => {
           this.isLoading = false;
+          shake(this.card);
           if (error.status === 409) {
             // "Email già registrata" oppure "Nome utente già in uso"
             this.toastService.show(

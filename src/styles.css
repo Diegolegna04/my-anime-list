@@ -1482,6 +1482,40 @@ app-search-suggest.leave-fade {
 }
 
 /* =====================================================================
+   Stati vuoti, di errore e di esito, ed errori dei form: entrano quando
+   compaiono. Nell'esito positivo la spunta si "disegna" da sinistra.
+   ===================================================================== */
+.state {
+  animation: rise-in var(--dur-slow) var(--ease-out);
+}
+
+.state-icon {
+  animation: icon-in var(--dur-slow) var(--ease-out);
+}
+
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.state-success .state-icon i {
+  animation: check-draw var(--dur-slow) var(--ease-out) var(--dur-fast) backwards;
+}
+
+@keyframes check-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.alert-error,
+.field-error {
+  animation: rise-in var(--dur) var(--ease-out);
+}
+
+/* =====================================================================
    Cambi di layout animati (animateLayout in services/shared/motion.ts):
    rimozioni, filtri e riordini. Solo durante la transizione ogni .vt-item
    ha un nome proprio; la pagina intorno non si muove.

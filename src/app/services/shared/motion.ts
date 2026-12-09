@@ -97,6 +97,44 @@ export class SegmentedIndicatorDirective implements AfterViewInit, OnDestroy {
   }
 }
 
+/**
+ * Porta `el` dall'altezza `from` a quella che ha adesso, dopo che il suo
+ * contenuto è cambiato (form che si allunga, pannello che cambia vista).
+ */
+export function growFrom(el: HTMLElement | null | undefined, from: number): void {
+  if (!el) return;
+  const to = el.offsetHeight;
+  if (Math.abs(to - from) < 2) return;
+  playMotion(
+    el,
+    [
+      { height: `${from}px`, overflow: 'hidden' },
+      { height: `${to}px`, overflow: 'hidden' },
+    ],
+    { duration: 300 },
+  );
+}
+
+/** Scossa breve e una sola volta su un form rifiutato */
+export function shake(el: Element | null | undefined): void {
+  playMotion(
+    el,
+    [
+      { transform: 'translateX(0)' },
+      { transform: 'translateX(-4px)' },
+      { transform: 'translateX(4px)' },
+      { transform: 'translateX(-3px)' },
+      { transform: 'translateX(0)' },
+    ],
+    { duration: 300, easing: 'ease-in-out' },
+  );
+}
+
+/** Dissolvenza in entrata di un testo appena cambiato */
+export function fadeInNow(...els: (Element | null | undefined)[]): void {
+  for (const el of els) playMotion(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+}
+
 /** Oltre questo numero di elementi il riordino animato costerebbe troppo: si cambia e basta */
 const LAYOUT_MAX_ITEMS = 80;
 
